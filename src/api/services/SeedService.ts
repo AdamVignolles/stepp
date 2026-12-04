@@ -1,8 +1,8 @@
 import { $hook, $inject, $mode, Alepha, AlephaError } from "alepha";
 import { $logger } from "alepha/logger";
 import { $repository } from "alepha/orm";
-import { FileSystemProvider } from "alepha/system";
 
+import demoCatalogueCsv from "../../../seed/seed-sources.csv?raw";
 import { brands } from "../entities/brands.ts";
 import { categories } from "../entities/categories.ts";
 import { productImages } from "../entities/productImages.ts";
@@ -22,8 +22,8 @@ export interface SeedRow {
 /**
  * Remplit le catalogue de démo depuis seed/seed-sources.csv.
  *
- * - En développement, le catalogue est rempli tout seul au démarrage
- *   quand il est vide : `bun run dev` suffit sur un poste neuf.
+ * - Au démarrage, une base sans produit reçoit le catalogue : `bun run dev`
+ *   suffit sur un poste neuf, et le premier déploiement est rempli aussi.
  * - `bun run seed` (SEED=true) recharge le CSV et sort ; à utiliser avec
  *   DATABASE_URL (Postgres local ou de démo) pour mettre à jour les produits.
  */
@@ -35,10 +35,10 @@ export class SeedService {
     productImages: $repository(productImages),
     productVariants: $repository(productVariants),
   };
-  protected readonly fs = $inject(FileSystemProvider);
   protected readonly alepha = $inject(Alepha);
   protected readonly log = $logger();
-  protected readonly csvPath = "seed/seed-sources.csv";
+  /** Le CSV est embarqué dans le build : il existe aussi sur le serveur. */
+  protected readonly csv: string = demoCatalogueCsv;
 
   protected readonly mode = $mode({
     env: "SEED",
@@ -51,7 +51,10 @@ export class SeedService {
   protected readonly autoSeed = $hook({
     on: "ready",
     handler: async () => {
-      if (this.alepha.isProduction() || this.alepha.isTest()) return;
+      // Boutique de démo : une base vide (poste neuf, premier déploiement)
+      // reçoit le catalogue. Une base qui a déjà des produits n'est jamais
+      // touchée, et les tests partent toujours d'une base vide.
+      if (this.alepha.isTest()) return;
       if (this.alepha.isEnvEnabled("SEED")) return;
       if ((await this.repos.products.count()) > 0) return;
       const count = await this.seedFromCsv();
@@ -60,8 +63,7 @@ export class SeedService {
   });
 
   async seedFromCsv(): Promise<number> {
-    const csv = await this.fs.readTextFile(this.csvPath);
-    return this.seed(this.parseCsv(csv));
+    return this.seed(this.parseCsv(this.csv));
   }
 
   parseCsv(text: string): SeedRow[] {
