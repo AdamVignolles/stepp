@@ -215,6 +215,63 @@ describe("seed", () => {
     ]);
   });
 
+  it("lit le stock par pointure, la description et la source", async () => {
+    const { seed } = await setup();
+
+    const [row] = seed.parseCsv(
+      "brand,product_name,category,price_eur,sizes,demo_stock,image_url,description,source_url,checked_at\n" +
+        "Veja,Campo,Sneakers,140.00,40:0;41;42.5:1,5,/demo/x.svg,Sneaker en cuir,https://exemple.fr/campo,2026-12-04\n",
+    );
+
+    expect(row.sizes).toEqual([40, 41, 42.5]);
+    expect(row.sizeStock).toEqual({ "40": 0, "42.5": 1 });
+    expect(row.description).toBe("Sneaker en cuir");
+    expect(row.sourceUrl).toBe("https://exemple.fr/campo");
+  });
+
+  it("donne à chaque pointure son propre stock", async () => {
+    const { seed, repos } = await setup();
+
+    await seed.seed([
+      {
+        brand: "Veja",
+        productName: "Campo",
+        category: "Sneakers",
+        priceCents: 14000,
+        sizes: [40, 41],
+        demoStock: 5,
+        sizeStock: { "40": 0 },
+        imageUrl: "/demo/x.svg",
+        description: "Sneaker en cuir",
+      },
+    ]);
+
+    const variants = await repos.variants.findMany({
+      where: { sku: { inArray: ["VEJA-CAMPO-40", "VEJA-CAMPO-41"] } },
+    });
+    expect(
+      variants.map((v) => [v.size, v.stock]).sort((a, b) => a[0] - b[0]),
+    ).toEqual([
+      [40, 0],
+      [41, 5],
+    ]);
+    const product = await repos.products.findOne({
+      where: { slug: { eq: "veja-campo" } },
+    });
+    expect(product?.description).toBe("Sneaker en cuir");
+  });
+
+  it("retire les produits des marques fictives", async () => {
+    const { seed, repos } = await setup();
+    const before = await repos.products.count();
+
+    await seed.retireLegacy();
+
+    // Les lignes de test sont toutes de marques fictives jamais commandées.
+    expect(before).toBeGreaterThan(0);
+    expect(await repos.products.count()).toBe(0);
+  });
+
   it("est idempotent", async () => {
     const { seed, repos } = await setup();
 

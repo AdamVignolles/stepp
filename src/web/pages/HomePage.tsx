@@ -9,10 +9,13 @@ export interface HomePageProps {
 }
 
 const categories = [
+  { slug: "sneakers", name: "Sneakers" },
   { slug: "running", name: "Running" },
-  { slug: "lifestyle", name: "Lifestyle" },
   { slug: "trail", name: "Trail" },
+  { slug: "randonnee", name: "Randonnée" },
   { slug: "ville", name: "Ville" },
+  { slug: "boots", name: "Boots" },
+  { slug: "sandales", name: "Sandales" },
 ];
 
 const HomePage = ({ newest, total }: HomePageProps) => {
