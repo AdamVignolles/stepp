@@ -3,6 +3,7 @@ import { NotFoundError } from "alepha/server";
 
 import { shopRelations } from "../entities/schema.ts";
 import type {
+  CatalogueFilters,
   ProductCard,
   ProductDetail,
   ProductList,
@@ -64,6 +65,39 @@ export class CatalogService {
       limit,
       total,
       totalPages: Math.max(1, Math.ceil(total / limit)),
+    };
+  }
+
+  /** Marques, catégories, pointures en stock et fourchette de prix du catalogue actif. */
+  async filters(): Promise<CatalogueFilters> {
+    const rows = await this.repos.products.findMany({
+      where: { status: { eq: "active" } },
+      include: this.include,
+    });
+    const details = rows.map((row) => this.toDetail(row));
+
+    const brands = new Map<string, string>();
+    const categories = new Map<string, string>();
+    const sizes = new Set<number>();
+    for (const d of details) {
+      brands.set(d.brand.slug, d.brand.name);
+      categories.set(d.category.slug, d.category.name);
+      for (const v of d.variants) {
+        if (v.stock > 0) sizes.add(v.size);
+      }
+    }
+    const prices = details.map((d) => d.priceCents);
+    const byName = (a: { name: string }, b: { name: string }) =>
+      a.name.localeCompare(b.name, "fr");
+
+    return {
+      brands: [...brands].map(([slug, name]) => ({ slug, name })).sort(byName),
+      categories: [...categories]
+        .map(([slug, name]) => ({ slug, name }))
+        .sort(byName),
+      sizes: [...sizes].sort((a, b) => a - b),
+      minPriceCents: prices.length > 0 ? Math.min(...prices) : 0,
+      maxPriceCents: prices.length > 0 ? Math.max(...prices) : 0,
     };
   }
 

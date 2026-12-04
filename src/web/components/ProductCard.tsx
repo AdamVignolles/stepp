@@ -1,3 +1,5 @@
+import { Link } from "alepha/react/router";
+
 import type { ProductCard as ProductCardData } from "../../api/schemas/productSchemas.ts";
 import PriceTag from "./PriceTag.tsx";
 
@@ -8,7 +10,7 @@ export interface ProductCardProps {
 /** Carte du catalogue : image sur fond gris, marque, nom, prix "dès". */
 const ProductCard = ({ product }: ProductCardProps) => {
   return (
-    <article className="product-card">
+    <Link href={`/produit/${product.slug}`} className="product-card block">
       <div className="product-shade">
         {product.image ? (
           <img src={product.image.url} alt={product.image.alt} loading="lazy" />
@@ -24,7 +26,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
       {!product.inStock ? (
         <span className="badge-warn mt-2 inline-block">Épuisé</span>
       ) : null}
-    </article>
+    </Link>
   );
 };
 

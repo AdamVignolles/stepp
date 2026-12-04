@@ -2,6 +2,7 @@ import { $inject, z } from "alepha";
 import { $action } from "alepha/server";
 
 import {
+  catalogueFiltersSchema,
   productDetailSchema,
   productListQuerySchema,
   productListSchema,
@@ -20,6 +21,13 @@ export class ProductsController {
       response: productListSchema,
     },
     handler: ({ query }) => this.catalog.list(query),
+  });
+
+  getCatalogueFilters = $action({
+    method: "GET",
+    path: "/catalogue/filters",
+    schema: { response: catalogueFiltersSchema },
+    handler: () => this.catalog.filters(),
   });
 
   getProduct = $action({

@@ -1,3 +1,5 @@
+import { Link } from "alepha/react/router";
+
 import type { ProductCard as ProductCardData } from "../../api/schemas/productSchemas.ts";
 import ProductCard from "../components/ProductCard.tsx";
 
@@ -6,7 +8,12 @@ export interface HomePageProps {
   total: number;
 }
 
-const categories = ["Running", "Lifestyle", "Trail", "Ville"];
+const categories = [
+  { slug: "running", name: "Running" },
+  { slug: "lifestyle", name: "Lifestyle" },
+  { slug: "trail", name: "Trail" },
+  { slug: "ville", name: "Ville" },
+];
 
 const HomePage = ({ newest, total }: HomePageProps) => {
   return (
@@ -21,11 +28,18 @@ const HomePage = ({ newest, total }: HomePageProps) => {
           au panier, validez : la commande est simulée, sans paiement.
         </p>
         <div className="mt-8 flex flex-wrap gap-2">
-          {categories.map((name) => (
-            <span key={name} className="btn-quiet">
-              {name}
-            </span>
+          {categories.map((c) => (
+            <Link
+              key={c.slug}
+              href={`/catalogue?category=${c.slug}`}
+              className="btn-quiet"
+            >
+              {c.name}
+            </Link>
           ))}
+          <Link href="/catalogue" className="btn">
+            Tout le catalogue
+          </Link>
         </div>
       </section>
 
@@ -35,7 +49,9 @@ const HomePage = ({ newest, total }: HomePageProps) => {
           style={{ borderColor: "var(--line)" }}
         >
           <h2 className="text-xl">Nouveautés</h2>
-          <span className="eyebrow">{newest.length} modèles</span>
+          <Link href="/catalogue?sort=new" className="eyebrow">
+            Voir tout
+          </Link>
         </div>
         {newest.length === 0 ? (
           <p className="mt-8" style={{ color: "var(--muted)" }}>

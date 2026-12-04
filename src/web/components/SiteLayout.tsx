@@ -17,8 +17,16 @@ const SiteLayout = () => {
                 <Link href="/" className="tab">
                   Accueil
                 </Link>
+                <Link href="/catalogue" className="tab">
+                  Catalogue
+                </Link>
               </nav>
-              <ButtonUser />
+              <div className="flex items-center gap-4">
+                <Link href="/catalogue" className="tab sm:hidden">
+                  Catalogue
+                </Link>
+                <ButtonUser />
+              </div>
             </div>
           </header>
 

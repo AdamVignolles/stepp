@@ -6,6 +6,7 @@ import { ProductsController } from "../src/api/controllers/ProductsController.ts
 import { products } from "../src/api/entities/products.ts";
 import { productVariants } from "../src/api/entities/productVariants.ts";
 import { ApiModule } from "../src/api/index.ts";
+import { addCartItemBodySchema } from "../src/api/schemas/cartSchemas.ts";
 import { type SeedRow, SeedService } from "../src/api/services/SeedService.ts";
 
 const rows: SeedRow[] = [
@@ -143,6 +144,52 @@ describe("catalogue", () => {
         params: { id: "marque-exemple-runner-urbain" },
       }),
     ).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe("filtres du catalogue", () => {
+  it("propose marques, catégories, pointures en stock et fourchette de prix", async () => {
+    const { ctrl } = await setup();
+
+    const filters = await ctrl.getCatalogueFilters.run();
+
+    expect(filters.brands.map((b) => b.slug)).toEqual([
+      "atelier-nord",
+      "marque-exemple",
+    ]);
+    expect(filters.categories.map((c) => c.slug)).toEqual(["running", "trail"]);
+    // Crête GTX (42, 43) n'a aucun stock : 43 n'apparaît pas.
+    expect(filters.sizes).toEqual([39, 40, 41, 42, 44]);
+    expect(filters.minPriceCents).toBe(7999);
+    expect(filters.maxPriceCents).toBe(13900);
+  });
+
+  it("ignore les produits archivés", async () => {
+    const { ctrl, repos } = await setup();
+    await repos.products.updateOne(
+      { slug: { eq: "atelier-nord-tempo-route" } },
+      { status: "archived" },
+    );
+
+    const filters = await ctrl.getCatalogueFilters.run();
+
+    expect(filters.sizes).not.toContain(44);
+  });
+});
+
+describe("contrat panier", () => {
+  it("refuse un prix envoyé par le client et une quantité nulle", () => {
+    const variantId = "01a24128-5137-7268-9278-1c34ab7952ad";
+
+    expect(
+      addCartItemBodySchema.safeParse({ variantId, quantity: 1 }).success,
+    ).toBe(true);
+    expect(
+      addCartItemBodySchema.safeParse({ variantId, quantity: 0 }).success,
+    ).toBe(false);
+    expect(
+      addCartItemBodySchema.parse({ variantId, quantity: 1, priceCents: 1 }),
+    ).not.toHaveProperty("priceCents");
   });
 });
 

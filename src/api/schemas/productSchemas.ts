@@ -65,3 +65,14 @@ export type ProductCard = Infer<typeof productCardSchema>;
 export type ProductDetail = Infer<typeof productDetailSchema>;
 export type ProductListQuery = Infer<typeof productListQuerySchema>;
 export type ProductList = Infer<typeof productListSchema>;
+
+/** Valeurs proposées par les filtres du catalogue, tirées des produits actifs. */
+export const catalogueFiltersSchema = z.object({
+  brands: z.array(z.object({ slug: z.text(), name: z.text() })),
+  categories: z.array(z.object({ slug: z.text(), name: z.text() })),
+  sizes: z.array(z.number()),
+  minPriceCents: z.integer(),
+  maxPriceCents: z.integer(),
+});
+
+export type CatalogueFilters = Infer<typeof catalogueFiltersSchema>;
