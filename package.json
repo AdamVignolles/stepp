@@ -1,0 +1,27 @@
+{
+  "name": "stepp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "alepha dev",
+    "build": "alepha build",
+    "test": "alepha test",
+    "lint": "alepha lint",
+    "typecheck": "alepha typecheck",
+    "verify": "alepha verify",
+    "seed": "SEED=true NODE_ENV=development bun src/main.server.ts",
+    "db:up": "docker compose up -d"
+  },
+  "dependencies": {
+    "@alepha/lore": "^0.41.0",
+    "@alepha/ui": "^0.41.0",
+    "alepha": "^0.41.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "tailwindcss": "^4.3.5"
+  }
+}

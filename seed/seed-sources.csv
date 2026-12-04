@@ -1,0 +1,15 @@
+brand,product_name,category,price_eur,sizes,demo_stock,image_url,source_url,checked_at
+Marque Exemple,Runner Urbain,Running,79.99,39;40;41;42,2,/demo/shoe-running.svg,,2026-10-19
+Marque Exemple,Sneaker Classic,Lifestyle,64.99,40;41;42;43,3,/demo/shoe-lifestyle.svg,,2026-10-19
+Marque Exemple,Trail Outdoor,Trail,99.99,41;42;43;44,1,/demo/shoe-trail.svg,,2026-10-19
+Marque Exemple,Court Low,Lifestyle,54.99,38;39;40;41,4,/demo/shoe-lifestyle.svg,,2026-10-19
+Atelier Nord,Runner Léger 2,Running,89.99,38;39;40;41;42;43,3,/demo/shoe-running.svg,,2026-12-04
+Atelier Nord,Tempo Route,Running,119.00,40;41;42;43;44,2,/demo/shoe-running.svg,,2026-12-04
+Atelier Nord,Crête GTX,Trail,139.00,39;40;41;42;43;44;45,2,/demo/shoe-trail.svg,,2026-12-04
+Pas de Côté,Canvas Basse,Lifestyle,49.99,36;37;38;39;40;41;42,5,/demo/shoe-lifestyle.svg,,2026-12-04
+Pas de Côté,Canvas Montante,Lifestyle,59.99,36;37;38;39;40;41,4,/demo/shoe-lifestyle.svg,,2026-12-04
+Pas de Côté,Derby Cuir,Ville,109.00,40;41;42;43;44,2,/demo/shoe-city.svg,,2026-12-04
+Ligne Claire,Mocassin Souple,Ville,95.00,39;40;41;42;43,2,/demo/shoe-city.svg,,2026-12-04
+Ligne Claire,Boot Chelsea,Ville,129.00,38;39;40;41;42;43;44,1,/demo/shoe-city.svg,,2026-12-04
+Ligne Claire,Sneaker Cuir Blanc,Lifestyle,85.00,37;38;39;40;41;42;43;44,3,/demo/shoe-lifestyle.svg,,2026-12-04
+Atelier Nord,Approche Sentier,Trail,115.00,40;41;42;43;44;45,0,/demo/shoe-trail.svg,,2026-12-04

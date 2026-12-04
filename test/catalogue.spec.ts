@@ -1,0 +1,179 @@
+import { Alepha } from "alepha";
+import { $repository } from "alepha/orm";
+import { describe, expect, it } from "vitest";
+
+import { ProductsController } from "../src/api/controllers/ProductsController.ts";
+import { products } from "../src/api/entities/products.ts";
+import { productVariants } from "../src/api/entities/productVariants.ts";
+import { ApiModule } from "../src/api/index.ts";
+import { type SeedRow, SeedService } from "../src/api/services/SeedService.ts";
+
+const rows: SeedRow[] = [
+  {
+    brand: "Marque Exemple",
+    productName: "Runner Urbain",
+    category: "Running",
+    priceCents: 7999,
+    sizes: [39, 40, 41, 42],
+    demoStock: 2,
+    imageUrl: "/demo/shoe-running.svg",
+  },
+  {
+    brand: "Atelier Nord",
+    productName: "Crête GTX",
+    category: "Trail",
+    priceCents: 13900,
+    sizes: [42, 43],
+    demoStock: 0,
+    imageUrl: "/demo/shoe-trail.svg",
+  },
+  {
+    brand: "Atelier Nord",
+    productName: "Tempo Route",
+    category: "Running",
+    priceCents: 11900,
+    sizes: [44],
+    demoStock: 1,
+    imageUrl: "/demo/shoe-running.svg",
+  },
+];
+
+class Repos {
+  products = $repository(products);
+  variants = $repository(productVariants);
+}
+
+const setup = async () => {
+  const alepha = Alepha.create().with(ApiModule).with(Repos);
+  const ctrl = alepha.inject(ProductsController);
+  const seed = alepha.inject(SeedService);
+  const repos = alepha.inject(Repos);
+  await alepha.start();
+  await seed.seed(rows);
+  return { ctrl, seed, repos };
+};
+
+describe("catalogue", () => {
+  it("liste uniquement les produits actifs", async () => {
+    const { ctrl, repos } = await setup();
+    await repos.products.updateOne(
+      { slug: { eq: "atelier-nord-tempo-route" } },
+      { status: "archived" },
+    );
+
+    const list = await ctrl.listProducts.run({ query: {} });
+
+    expect(list.total).toBe(2);
+    expect(list.items.map((p) => p.name)).not.toContain("Tempo Route");
+  });
+
+  it("cherche par nom de produit ou de marque", async () => {
+    const { ctrl } = await setup();
+
+    const byName = await ctrl.listProducts.run({ query: { q: "runner" } });
+    const byBrand = await ctrl.listProducts.run({ query: { q: "atelier" } });
+
+    expect(byName.items.map((p) => p.name)).toEqual(["Runner Urbain"]);
+    expect(byBrand.total).toBe(2);
+  });
+
+  it("filtre par catégorie, prix et pointure en stock", async () => {
+    const { ctrl } = await setup();
+
+    const running = await ctrl.listProducts.run({
+      query: { category: "running" },
+    });
+    const cheap = await ctrl.listProducts.run({ query: { maxPrice: 10000 } });
+    // Crête GTX existe en 42 mais sans stock : seul Runner Urbain reste.
+    const size42 = await ctrl.listProducts.run({ query: { size: 42 } });
+
+    expect(running.total).toBe(2);
+    expect(cheap.items.map((p) => p.name)).toEqual(["Runner Urbain"]);
+    expect(size42.items.map((p) => p.name)).toEqual(["Runner Urbain"]);
+  });
+
+  it("une marque inconnue ne renvoie rien", async () => {
+    const { ctrl } = await setup();
+
+    const list = await ctrl.listProducts.run({ query: { brand: "inconnue" } });
+
+    expect(list.total).toBe(0);
+  });
+
+  it("pagine les résultats", async () => {
+    const { ctrl } = await setup();
+
+    const first = await ctrl.listProducts.run({
+      query: { limit: 2, page: 0, sort: "price" },
+    });
+    const second = await ctrl.listProducts.run({
+      query: { limit: 2, page: 1, sort: "price" },
+    });
+
+    expect(first.totalPages).toBe(2);
+    expect(first.items.map((p) => p.priceCents)).toEqual([7999, 11900]);
+    expect(second.items.map((p) => p.priceCents)).toEqual([13900]);
+  });
+
+  it("affiche le prix le plus bas des pointures", async () => {
+    const { ctrl, repos } = await setup();
+    await repos.variants.updateOne(
+      { sku: { eq: "MARQUE-EXEMPLE-RUNNER-URBAIN-41" } },
+      { priceOverrideCents: 6999 },
+    );
+
+    const detail = await ctrl.getProduct.run({
+      params: { id: "marque-exemple-runner-urbain" },
+    });
+
+    expect(detail.priceCents).toBe(6999);
+    expect(detail.variants).toHaveLength(4);
+    expect(detail.variants.find((v) => v.size === 40)?.priceCents).toBe(7999);
+  });
+
+  it("répond 404 pour un produit archivé", async () => {
+    const { ctrl, repos } = await setup();
+    await repos.products.updateOne(
+      { slug: { eq: "marque-exemple-runner-urbain" } },
+      { status: "archived" },
+    );
+
+    await expect(
+      ctrl.getProduct.fetch({
+        params: { id: "marque-exemple-runner-urbain" },
+      }),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe("seed", () => {
+  it("lit le CSV de préparation", async () => {
+    const { seed } = await setup();
+
+    const parsed = seed.parseCsv(
+      "brand,product_name,category,price_eur,sizes,demo_stock,image_url,source_url,checked_at\n" +
+        "Marque Exemple,Court Low,Lifestyle,54.99,38;39;40.5,4,/demo/x.svg,,2026-10-19\n",
+    );
+
+    expect(parsed).toEqual([
+      {
+        brand: "Marque Exemple",
+        productName: "Court Low",
+        category: "Lifestyle",
+        priceCents: 5499,
+        sizes: [38, 39, 40.5],
+        demoStock: 4,
+        imageUrl: "/demo/x.svg",
+      },
+    ]);
+  });
+
+  it("est idempotent", async () => {
+    const { seed, repos } = await setup();
+
+    await seed.seed(rows);
+
+    expect(await repos.products.count()).toBe(3);
+    expect(await repos.variants.count()).toBe(7);
+  });
+});

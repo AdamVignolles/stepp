@@ -1,0 +1,216 @@
+@import "@alepha/ui/styles.css";
+
+/*
+ * Style stepp, repris du langage visuel de Promontres : blanc, noir d'encre,
+ * filets gris fins, photos sur fond gris clair, coins carrés, pas de couleur
+ * d'accent. Le vert et l'orangé sont réservés aux états de stock et de
+ * commande. À remplacer par une copie de src/main.css de Promontres si l'on
+ * veut l'identique au pixel près.
+ */
+
+:root {
+  --paper: #ffffff;
+  --soft: #fafaf9;
+  --shade: #f4f4f2;
+  --ink: #111111;
+  --muted: #5c5c5c;
+  --faint: #767676;
+  --line: #ececec;
+  --drop: #1a5c33;
+  --drop-bg: #e6f2e9;
+  --warn: #8a4b12;
+  --warn-bg: #f7eddf;
+  --font-sans:
+    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Inter Tight", var(--font-sans);
+}
+
+@layer components {
+  .shop {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .shop h1,
+  .shop h2,
+  .shop h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 82rem;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+  }
+
+  .eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.05rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: 1px solid var(--ink);
+    padding: 0.8rem 1.4rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn:hover {
+    opacity: 0.85;
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn-quiet {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    padding: 0.8rem 1.4rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .btn-quiet:hover {
+    border-color: var(--ink);
+  }
+
+  .field {
+    width: 100%;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 0.7rem 0.85rem;
+    color: var(--ink);
+    outline: none;
+  }
+  .field:focus {
+    border-color: var(--ink);
+  }
+
+  /* Une pointure : case carrée ; épuisée = grisée et barrée. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3rem;
+    height: 3rem;
+    padding: 0 0.5rem;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .chip:hover {
+    border-color: var(--ink);
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .chip:disabled {
+    color: var(--faint);
+    background: var(--soft);
+    text-decoration: line-through;
+    cursor: not-allowed;
+    border-color: var(--line);
+  }
+
+  .tab {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid transparent;
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .tab[aria-current="page"],
+  .tab:hover {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+
+  .price {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .product-shade {
+    background: var(--shade);
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .product-shade img {
+    width: 78%;
+    height: auto;
+    transition: transform 0.3s;
+  }
+  .product-card:hover .product-shade img {
+    transform: scale(1.04);
+  }
+
+  .badge-drop {
+    color: var(--drop);
+    background: var(--drop-bg);
+    font-size: 0.72rem;
+    padding: 0.15rem 0.5rem;
+  }
+  .badge-warn {
+    color: var(--warn);
+    background: var(--warn-bg);
+    font-size: 0.72rem;
+    padding: 0.15rem 0.5rem;
+  }
+
+  .site-footer {
+    background: var(--ink);
+    color: #d6d6d6;
+  }
+  .site-footer .logo {
+    color: var(--paper);
+  }
+}

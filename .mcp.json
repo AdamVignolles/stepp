@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "alepha": {
+      "command": "bunx",
+      "args": ["alepha", "mcp"]
+    }
+  }
+}

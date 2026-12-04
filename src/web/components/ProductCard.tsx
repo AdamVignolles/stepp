@@ -1,0 +1,31 @@
+import type { ProductCard as ProductCardData } from "../../api/schemas/productSchemas.ts";
+import PriceTag from "./PriceTag.tsx";
+
+export interface ProductCardProps {
+  product: ProductCardData;
+}
+
+/** Carte du catalogue : image sur fond gris, marque, nom, prix "dès". */
+const ProductCard = ({ product }: ProductCardProps) => {
+  return (
+    <article className="product-card">
+      <div className="product-shade">
+        {product.image ? (
+          <img src={product.image.url} alt={product.image.alt} loading="lazy" />
+        ) : null}
+      </div>
+      <div className="mt-3 flex items-start justify-between gap-3">
+        <div>
+          <div className="eyebrow">{product.brand.name}</div>
+          <h3 className="mt-1 text-[15px]">{product.name}</h3>
+        </div>
+        <PriceTag cents={product.priceCents} />
+      </div>
+      {!product.inStock ? (
+        <span className="badge-warn mt-2 inline-block">Épuisé</span>
+      ) : null}
+    </article>
+  );
+};
+
+export default ProductCard;
