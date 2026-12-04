@@ -113,7 +113,9 @@ const AdminOrdersPage = ({ list }: AdminOrdersPageProps) => {
             {rows.map((o) => (
               <tr key={o.id}>
                 <td>
-                  <div>N° {o.id.slice(-8).toUpperCase()}</div>
+                  <div className="whitespace-nowrap">
+                    N° {o.id.slice(-8).toUpperCase()}
+                  </div>
                   <div className="text-xs" style={{ color: "var(--muted)" }}>
                     <DateText iso={o.createdAt} />
                   </div>

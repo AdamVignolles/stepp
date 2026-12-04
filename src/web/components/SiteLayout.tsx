@@ -23,14 +23,11 @@ const SiteLayout = () => {
                 <Link href="/catalogue" className="tab">
                   Catalogue
                 </Link>
-              </nav>
-              <div className="flex items-center gap-4">
-                <Link href="/catalogue" className="tab sm:hidden">
-                  Catalogue
-                </Link>
-                <Link href="/mes-commandes" className="tab hidden sm:inline">
+                <Link href="/mes-commandes" className="tab">
                   Commandes
                 </Link>
+              </nav>
+              <div className="flex items-center gap-4">
                 <Link href="/panier" className="tab">
                   Panier
                 </Link>
@@ -42,6 +39,21 @@ const SiteLayout = () => {
                 <ButtonUser />
               </div>
             </div>
+            {/* Sur téléphone, la navigation passe sur une seconde ligne. */}
+            <nav
+              className="wrap flex h-11 items-center gap-6 border-t sm:hidden"
+              style={{ borderColor: "var(--line)" }}
+            >
+              <Link href="/" className="tab">
+                Accueil
+              </Link>
+              <Link href="/catalogue" className="tab">
+                Catalogue
+              </Link>
+              <Link href="/mes-commandes" className="tab">
+                Commandes
+              </Link>
+            </nav>
           </header>
 
           <main className="flex-1">

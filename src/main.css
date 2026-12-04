@@ -238,6 +238,8 @@
   }
   .admin-table {
     width: 100%;
+    /* Sur téléphone, le tableau défile plutôt que d'écraser ses colonnes. */
+    min-width: 46rem;
     border-collapse: collapse;
     font-size: 0.875rem;
   }

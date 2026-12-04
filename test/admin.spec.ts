@@ -151,6 +151,45 @@ describe("administration : produits et pointures", () => {
     expect(live.variants.map((v) => v.priceCents)).toEqual([12900, 13900]);
   });
 
+  it("valide les champs côté serveur (§8)", async () => {
+    const { ctrl, refs, runner, admin } = await setup();
+    const base = {
+      name: "Modèle",
+      brandId: refs.brands[0]!.id,
+      categoryId: refs.categories[0]!.id,
+      basePriceCents: 1000,
+      status: "draft" as const,
+    };
+    const create = (body: Record<string, unknown>) =>
+      ctrl.adminCreateProduct.run(
+        { body: { ...base, ...body } as never },
+        admin,
+      );
+
+    await expect(create({ name: "" })).rejects.toMatchObject({ status: 400 });
+    await expect(create({ basePriceCents: -1 })).rejects.toMatchObject({
+      status: 400,
+    });
+    await expect(create({ basePriceCents: 12.5 })).rejects.toMatchObject({
+      status: 400,
+    });
+    await expect(
+      create({ brandId: crypto.randomUUID() }),
+    ).rejects.toMatchObject({ status: 400 });
+    await expect(
+      ctrl.adminAddVariant.run(
+        { params: { id: runner.id }, body: { size: 42.3, stock: 1 } },
+        admin,
+      ),
+    ).rejects.toMatchObject({ status: 400 });
+    await expect(
+      ctrl.adminAddVariant.run(
+        { params: { id: runner.id }, body: { size: 43, stock: 1.5 } },
+        admin,
+      ),
+    ).rejects.toMatchObject({ status: 400 });
+  });
+
   it("ajuste le stock d'une pointure et retire un prix spécifique", async () => {
     const { ctrl, runner, admin } = await setup();
     const product = await ctrl.adminGetProduct.run(
