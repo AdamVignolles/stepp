@@ -1,61 +1,57 @@
-import { $pageAdmin, adminRouterOptionsAtom } from "@alepha/ui/admin";
-import { $hook, $inject, Alepha, z } from "alepha";
+import { z } from "alepha";
+import { $page } from "alepha/react/router";
+import { $secure } from "alepha/security";
 import { HttpError } from "alepha/server";
 import { $client } from "alepha/server/links";
-import { Package, ShoppingBag, Users } from "lucide-react";
-import { createElement } from "react";
 
 import type { AdminController } from "../../api/controllers/AdminController.ts";
 import type { AdminProductEditPageProps } from "./AdminProductEditPage.tsx";
-import ShopDashboardCard from "./ShopDashboardCard.tsx";
 
 /**
- * Pages de la boutique dans l'espace /admin d'Alepha (cahier des charges §3).
- * Le shell /admin n'est ouvert qu'aux administrateurs ; chaque appel d'API
- * est en plus vérifié côté serveur (AdminController : rôle admin).
+ * Espace d'administration de la boutique (cahier des charges §3), avec sa
+ * propre coquille claire (AdminLayout) plutôt que celle d'Alepha.
+ * La page entière exige le rôle admin ; chaque appel d'API est en plus
+ * vérifié côté serveur (AdminController : rôle admin).
  */
 export class ShopAdminRouter {
-  protected readonly alepha = $inject(Alepha);
   protected readonly api = $client<AdminController>();
 
-  protected readonly configure = $hook({
-    on: "configure",
-    handler: () => {
-      this.alepha.set(adminRouterOptionsAtom, {
-        dashboardCards: [
-          {
-            id: "stepp-shop",
-            title: "Boutique",
-            order: 10,
-            can: () => this.api.adminStats.can(),
-            render: () => createElement(ShopDashboardCard),
-          },
-        ],
-      });
-    },
+  layout = $page({
+    path: "/admin",
+    use: [$secure({ roles: ["admin"] })],
+    lazy: () => import("./AdminLayout.tsx"),
+    // Compteurs de la barre latérale (stocks faibles, commandes à traiter).
+    loader: async () => ({ counts: await this.api.adminStats() }),
+    children: (): any[] => [
+      this.dashboard,
+      this.products,
+      this.productEdit,
+      this.orders,
+      this.accounts,
+    ],
   });
 
-  products = $pageAdmin({
+  dashboard = $page({
+    path: "/",
+    head: { title: "Tableau de bord · Admin stepp" },
+    lazy: () => import("./AdminDashboardPage.tsx"),
+    loader: async () => ({ data: await this.api.adminDashboard() }),
+  });
+
+  products = $page({
     path: "/produits",
-    head: { title: "Produits" },
-    nav: {
-      label: "Produits",
-      icon: createElement(Package),
-      group: "Boutique",
-      order: 100,
-    },
-    can: () => this.api.adminListProducts.can(),
+    head: { title: "Produits · Admin stepp" },
+    schema: { query: z.object({ q: z.text().optional() }) },
     lazy: () => import("./AdminProductsPage.tsx"),
-    loader: async () => ({
+    loader: async ({ query }) => ({
       list: await this.api.adminListProducts({ query: {} }),
+      q: query.q?.trim() ?? "",
     }),
   });
 
-  productEdit = $pageAdmin({
+  productEdit = $page({
     path: "/produits/:id",
-    head: { title: "Produit" },
-    nav: { hidden: true, label: "Produit" },
-    can: () => this.api.adminGetProduct.can(),
+    head: { title: "Produit · Admin stepp" },
     schema: { params: z.object({ id: z.text() }) },
     lazy: () => import("./AdminProductEditPage.tsx"),
     loader: async ({ params }): Promise<AdminProductEditPageProps> => {
@@ -77,32 +73,18 @@ export class ShopAdminRouter {
     },
   });
 
-  orders = $pageAdmin({
+  orders = $page({
     path: "/commandes",
-    head: { title: "Commandes" },
-    nav: {
-      label: "Commandes",
-      icon: createElement(ShoppingBag),
-      group: "Boutique",
-      order: 110,
-    },
-    can: () => this.api.adminListOrders.can(),
+    head: { title: "Commandes · Admin stepp" },
     lazy: () => import("./AdminOrdersPage.tsx"),
     loader: async () => ({
       list: await this.api.adminListOrders({ query: {} }),
     }),
   });
 
-  accounts = $pageAdmin({
+  accounts = $page({
     path: "/utilisateurs",
-    head: { title: "Utilisateurs" },
-    nav: {
-      label: "Utilisateurs",
-      icon: createElement(Users),
-      group: "Boutique",
-      order: 120,
-    },
-    can: () => this.api.adminListAccounts.can(),
+    head: { title: "Utilisateurs · Admin stepp" },
     lazy: () => import("./AdminAccountsPage.tsx"),
     loader: async () => ({ list: await this.api.adminListAccounts() }),
   });

@@ -26,3 +26,15 @@ export const orderActionLabels: Record<OrderStatus, string> = {
 
 export const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "Une erreur est survenue";
+
+/** Couleur de l'étiquette : vert si confirmée, orangé si annulée. */
+export const orderStatusTone = (
+  status: OrderStatus,
+): "good" | "warn" | "neutral" =>
+  status === "confirmed" || status === "shipped"
+    ? "good"
+    : status === "cancelled"
+      ? "warn"
+      : "neutral";
+
+export const orderNumber = (id: string) => id.slice(-8).toUpperCase();

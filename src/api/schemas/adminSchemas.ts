@@ -147,6 +147,30 @@ export const adminStatsSchema = z.object({
   disabledCustomers: z.integer(),
 });
 
+export const adminLowStockSchema = z.object({
+  productId: z.uuid(),
+  productName: z.text(),
+  brandName: z.text(),
+  size: z.number(),
+  stock: z.integer(),
+});
+
+export const adminDayPointSchema = z.object({
+  /** AAAA-MM-JJ (UTC). */
+  day: z.text(),
+  orders: z.integer(),
+  revenueCents: z.integer(),
+});
+
+export const adminDashboardSchema = z.object({
+  stats: adminStatsSchema,
+  /** Les 14 derniers jours, du plus ancien à aujourd'hui. */
+  days: z.array(adminDayPointSchema),
+  recentOrders: z.array(adminOrderSchema),
+  lowStock: z.array(adminLowStockSchema),
+});
+
+export type AdminDashboard = Infer<typeof adminDashboardSchema>;
 export type AdminProductRow = Infer<typeof adminProductRowSchema>;
 export type AdminProductList = Infer<typeof adminProductListSchema>;
 export type AdminProductDetail = Infer<typeof adminProductDetailSchema>;

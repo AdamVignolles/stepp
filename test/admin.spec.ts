@@ -374,4 +374,28 @@ describe("administration : tableau de bord", () => {
       customers: 1,
     });
   });
+
+  it("rassemble ventes du jour, dernières commandes et stocks faibles", async () => {
+    const { ctrl, cart, orders, repos, runner, admin, alice } = await setup();
+    const variant = (await repos.variants.findOne({
+      where: { productId: { eq: runner.id }, size: { eq: 41 } },
+    }))!;
+    await cart.addCartItem.run(
+      { body: { variantId: variant.id, quantity: 1 } },
+      alice,
+    );
+    await orders.createOrder.run({}, alice);
+
+    const dash = await ctrl.adminDashboard.run({}, admin);
+    expect(dash.days).toHaveLength(14);
+    expect(dash.days.at(-1)).toMatchObject({ orders: 1, revenueCents: 7999 });
+    expect(dash.recentOrders).toHaveLength(1);
+    expect(dash.lowStock.map((l) => [l.size, l.stock])).toEqual([
+      [41, 1],
+      [42, 2],
+    ]);
+    await expect(ctrl.adminDashboard.run({}, alice)).rejects.toMatchObject({
+      status: 403,
+    });
+  });
 });

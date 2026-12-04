@@ -29,8 +29,9 @@
 
 ## Parcours administrateur
 
-7. **Tableau de bord** (`/admin`) : carte « Boutique » ; le stock de Crête
-   GTX a baissé du nombre de paires commandées.
+7. **Tableau de bord** (`/admin`) : chiffres clés, ventes des 14 derniers
+   jours, dernières commandes ; Crête GTX apparaît dans « Stocks faibles »
+   si sa pointure est passée sous 3 paires.
 8. **Produits** : « Nouveau produit » (brouillon), enregistrer, ajouter les
    pointures 42 et 42,5, passer en ligne, « Voir sur la boutique ». Puis
    archiver Crête GTX, déjà commandée : elle sort du catalogue mais la

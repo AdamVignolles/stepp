@@ -17,7 +17,7 @@ des commandes et espace d'administration. **Aucun paiement ni livraison réels.*
 | Client         | `/auth/register`, `/auth/login`          | créer un compte, se connecter, se déconnecter                                                   |
 | Client         | `/panier`                                | ajouter une pointure, changer la quantité, retirer une ligne                                    |
 | Client         | `/commande/:id`, `/mes-commandes`        | valider la commande simulée, la retrouver dans l'historique                                     |
-| Administrateur | `/admin`                                 | tableau de bord : produits en ligne, stocks faibles, commandes à traiter, clients               |
+| Administrateur | `/admin`                                 | tableau de bord : chiffres clés, ventes sur 14 jours, dernières commandes, stocks faibles       |
 | Administrateur | `/admin/produits`, `/admin/produits/:id` | créer, modifier, mettre en ligne, archiver un produit ; pointures, SKU, stock, prix spécifique  |
 | Administrateur | `/admin/commandes`                       | faire évoluer le statut selon les transitions autorisées                                        |
 | Administrateur | `/admin/utilisateurs`                    | désactiver ou réactiver un compte client                                                        |
@@ -115,7 +115,7 @@ DATABASE_TEST_DIALECT=postgres POSTGRES_TEST_URL=postgres://stepp:stepp@localhos
 
 ## Tests
 
-45 tests serveur, verts sur SQLite et sur Postgres :
+46 tests serveur, verts sur SQLite et sur Postgres :
 
 | Fichier                    | Ce qui est vérifié                                                                |
 | -------------------------- | --------------------------------------------------------------------------------- |
@@ -135,7 +135,7 @@ src/api/services/     logique métier : catalogue, panier, commandes, admin, see
 src/api/controllers/  routes /api/* (produits, panier, commandes, admin)
 src/api/schemas/      schémas des requêtes et réponses
 src/web/pages/        pages de la boutique
-src/web/admin/        pages de l'administration (dans le shell /admin d'Alepha)
+src/web/admin/        administration : coquille claire, tableau de bord et pages
 src/web/components/   composants partagés (PriceTag, ProductCard, …)
 src/main.css          style repris de Promontres
 seed/                 relevé des produits de démo et script de seed

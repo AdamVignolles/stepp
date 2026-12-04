@@ -17,6 +17,7 @@ import { type Product, products } from "../entities/products.ts";
 import { productVariants } from "../entities/productVariants.ts";
 import type {
   AdminAccountList,
+  AdminDashboard,
   AdminOrder,
   AdminOrderList,
   AdminProductBody,
@@ -441,6 +442,73 @@ export class AdminService {
       revenueCents: kept.reduce((n, o) => n + o.totalCents, 0),
       customers: customers.length,
       disabledCustomers: customers.filter((u) => !u.enabled).length,
+    };
+  }
+
+  /**
+   * Tableau de bord : chiffres clés, ventes des 14 derniers jours (hors
+   * commandes annulées), 5 dernières commandes et pointures en stock faible
+   * des produits en ligne.
+   */
+  async dashboard(): Promise<AdminDashboard> {
+    const [stats, orderRows, productRows, variants, brandRows] =
+      await Promise.all([
+        this.stats(),
+        this.orders.findMany({
+          orderBy: { column: "createdAt", direction: "desc" },
+        }),
+        this.products.findMany({ where: { status: { eq: "active" } } }),
+        this.variants.findMany({
+          where: { stock: { lt: this.lowStockThreshold } },
+          orderBy: { column: "stock", direction: "asc" },
+        }),
+        this.brands.findMany({}),
+      ]);
+
+    const today = new Date();
+    const days = Array.from({ length: 14 }, (_, i) => {
+      const d = new Date(
+        Date.UTC(
+          today.getUTCFullYear(),
+          today.getUTCMonth(),
+          today.getUTCDate() - 13 + i,
+        ),
+      );
+      return { day: d.toISOString().slice(0, 10), orders: 0, revenueCents: 0 };
+    });
+    const byDay = new Map(days.map((d) => [d.day, d]));
+    for (const o of orderRows) {
+      const point = byDay.get(new Date(o.createdAt).toISOString().slice(0, 10));
+      if (point && o.status !== "cancelled") {
+        point.orders += 1;
+        point.revenueCents += o.totalCents;
+      }
+    }
+
+    const recent = orderRows.slice(0, 5);
+    const owners = await this.usersById(recent.map((o) => o.userId));
+    const productOf = new Map(productRows.map((p) => [p.id, p]));
+    const brandOf = new Map(brandRows.map((b) => [b.id, b.name]));
+
+    return {
+      stats,
+      days,
+      recentOrders: await Promise.all(
+        recent.map((o) => this.toAdminOrder(o, owners)),
+      ),
+      lowStock: variants
+        .filter((v) => productOf.has(v.productId))
+        .slice(0, 8)
+        .map((v) => {
+          const p = productOf.get(v.productId)!;
+          return {
+            productId: p.id,
+            productName: p.name,
+            brandName: brandOf.get(p.brandId) ?? "",
+            size: v.size,
+            stock: v.stock,
+          };
+        }),
     };
   }
 

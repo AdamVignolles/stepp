@@ -1,5 +1,4 @@
 import { AccountDialog } from "@alepha/ui/account";
-import { AdminRouter } from "@alepha/ui/admin";
 import { AuthRouter } from "@alepha/ui/auth";
 import { $module } from "alepha";
 import { AlephaReactAuth } from "alepha/react/auth";
@@ -10,7 +9,7 @@ import { ShopAdminRouter } from "./admin/ShopAdminRouter.ts";
 import { AppRouter } from "./AppRouter.ts";
 
 /**
- * The two routers mount their own pages (/auth/* and /admin/*), and
+ * AuthRouter mounts /auth/*, ShopAdminRouter our own light /admin, and
  * AccountDialog declares the account dialog the user menu opens, drawn by the
  * layout's DialogProvider: there is nothing to declare beyond listing them.
  *
@@ -22,11 +21,5 @@ import { AppRouter } from "./AppRouter.ts";
 export const WebModule = $module({
   name: "stepp.web",
   imports: [AlephaReactAuth, AlephaReactI18n, AlephaReactUi],
-  services: [
-    AppRouter,
-    AuthRouter,
-    AccountDialog,
-    AdminRouter,
-    ShopAdminRouter,
-  ],
+  services: [AppRouter, AuthRouter, AccountDialog, ShopAdminRouter],
 });

@@ -9,13 +9,24 @@ import type {
   AdminOrderList,
 } from "../../api/schemas/adminSchemas.ts";
 import DateText from "../components/DateText.tsx";
-import OrderStatusBadge from "../components/OrderStatusBadge.tsx";
-import PriceTag from "../components/PriceTag.tsx";
+import { formatEuros } from "../components/PriceTag.tsx";
 import {
   errorText,
   orderActionLabels,
+  orderNumber,
   orderStatusLabels,
+  orderStatusTone,
 } from "./adminLabels.ts";
+import {
+  Badge,
+  btn,
+  FilterPills,
+  PageHeader,
+  Table,
+  td,
+  th,
+  tr,
+} from "./ui.tsx";
 
 export interface AdminOrdersPageProps {
   list: AdminOrderList;
@@ -54,7 +65,7 @@ const AdminOrdersPage = ({ list }: AdminOrdersPageProps) => {
       });
       setOrders((all) => all.map((o) => (o.id === updated.id ? updated : o)));
       toast.success(
-        `Commande ${order.id.slice(-8).toUpperCase()} : ${orderStatusLabels[status]}`,
+        `Commande ${orderNumber(order.id)} : ${orderStatusLabels[status]}`,
       );
     } catch (error) {
       toast.error(errorText(error));
@@ -66,116 +77,106 @@ const AdminOrdersPage = ({ list }: AdminOrdersPageProps) => {
   const rows = orders.filter((o) => !filter || o.status === filter);
 
   return (
-    <div className="shop admin-page">
-      <div className="eyebrow">Ventes</div>
-      <h1 className="mt-1 text-2xl">Commandes</h1>
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Commandes">
+        Faites avancer chaque commande. Annuler remet les paires en stock.
+      </PageHeader>
 
-      <div
-        className="mt-6 flex flex-wrap gap-4"
-        role="group"
-        aria-label="Statut"
+      <FilterPills
+        label="Statut"
+        value={filter}
+        onChange={setFilter}
+        options={[
+          { label: "Toutes", count: orders.length },
+          ...statuses.map((s) => ({
+            value: s,
+            label: orderStatusLabels[s],
+            count: orders.filter((o) => o.status === s).length,
+          })),
+        ]}
+      />
+
+      <Table
+        minWidth={880}
+        head={
+          <tr>
+            <th className={th}>Commande</th>
+            <th className={th}>Client</th>
+            <th className={th}>Articles</th>
+            <th className={`${th} text-right`}>Total</th>
+            <th className={th}>Statut</th>
+            <th className={th}>Actions</th>
+          </tr>
+        }
       >
-        <button
-          type="button"
-          className="tab"
-          aria-pressed={!filter}
-          onClick={() => setFilter(undefined)}
-        >
-          Toutes ({orders.length})
-        </button>
-        {statuses.map((s) => (
-          <button
-            key={s}
-            type="button"
-            className="tab"
-            aria-pressed={filter === s}
-            onClick={() => setFilter(s)}
-          >
-            {orderStatusLabels[s]} (
-            {orders.filter((o) => o.status === s).length})
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-6 overflow-x-auto">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Commande</th>
-              <th>Client</th>
-              <th>Articles</th>
-              <th className="num">Total</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((o) => (
-              <tr key={o.id}>
-                <td>
-                  <div className="whitespace-nowrap">
-                    N° {o.id.slice(-8).toUpperCase()}
-                  </div>
-                  <div className="text-xs" style={{ color: "var(--muted)" }}>
-                    <DateText iso={o.createdAt} />
-                  </div>
-                </td>
-                <td>
-                  <div>{o.customer.name}</div>
-                  {o.customer.email && o.customer.email !== o.customer.name ? (
-                    <div className="text-xs" style={{ color: "var(--muted)" }}>
-                      {o.customer.email}
-                    </div>
-                  ) : null}
-                </td>
-                <td className="text-sm">
-                  {o.items.map((i) => (
-                    <div key={i.id}>
-                      {i.quantity} × {i.productName} (
-                      {String(i.size).replace(".", ",")})
-                    </div>
-                  ))}
-                </td>
-                <td className="num">
-                  <PriceTag cents={o.totalCents} />
-                </td>
-                <td>
-                  <OrderStatusBadge status={o.status} />
-                </td>
-                <td>
-                  <div className="flex items-center gap-3 whitespace-nowrap">
-                    {o.next.length === 0 ? (
-                      <span
-                        className="text-xs"
-                        style={{ color: "var(--faint)" }}
-                      >
-                        Terminée
-                      </span>
-                    ) : (
-                      o.next.map((s) => (
-                        <button
-                          key={s}
-                          type="button"
-                          className={s === "cancelled" ? "tab" : "btn"}
-                          disabled={busy === o.id}
-                          onClick={() => move(o, s)}
-                        >
-                          {orderActionLabels[s]}
-                        </button>
-                      ))
-                    )}
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
         {rows.length === 0 ? (
-          <p className="py-10 text-center" style={{ color: "var(--muted)" }}>
-            Aucune commande.
-          </p>
-        ) : null}
-      </div>
+          <tr>
+            <td colSpan={6} className="px-3 py-6 text-center text-[#6b6b6b]">
+              Aucune commande.
+            </td>
+          </tr>
+        ) : (
+          rows.map((o) => (
+            <tr key={o.id} className={`${tr} align-top`}>
+              <td className={td}>
+                <div className="font-medium whitespace-nowrap">
+                  N° {orderNumber(o.id)}
+                </div>
+                <div className="text-xs text-[#6b6b6b]">
+                  <DateText iso={o.createdAt} />
+                </div>
+              </td>
+              <td className={td}>
+                <div>{o.customer.name}</div>
+                {o.customer.email && o.customer.email !== o.customer.name ? (
+                  <div className="text-xs text-[#6b6b6b]">
+                    {o.customer.email}
+                  </div>
+                ) : null}
+              </td>
+              <td className={td}>
+                {o.items.map((i) => (
+                  <div key={i.id}>
+                    {i.quantity} × {i.productName}{" "}
+                    <span className="text-[#6b6b6b]">
+                      ({String(i.size).replace(".", ",")})
+                    </span>
+                  </div>
+                ))}
+              </td>
+              <td className={`${td} text-right tabular-nums`}>
+                {formatEuros(o.totalCents)}
+              </td>
+              <td className={td}>
+                <Badge tone={orderStatusTone(o.status)}>
+                  {orderStatusLabels[o.status]}
+                </Badge>
+              </td>
+              <td className={td}>
+                <div className="flex items-center gap-2 whitespace-nowrap">
+                  {o.next.length === 0 ? (
+                    <span className="text-xs text-[#767676]">Terminée</span>
+                  ) : (
+                    o.next.map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        className={btn(
+                          s === "cancelled" ? "danger" : "primary",
+                        )}
+                        disabled={busy === o.id}
+                        onClick={() => move(o, s)}
+                      >
+                        {orderActionLabels[s]}
+                      </button>
+                    ))
+                  )}
+                </div>
+              </td>
+            </tr>
+          ))
+        )}
+      </Table>
     </div>
   );
 };

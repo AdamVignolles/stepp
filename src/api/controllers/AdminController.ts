@@ -5,6 +5,7 @@ import { $action } from "alepha/server";
 import {
   adminAccountListSchema,
   adminAccountPatchSchema,
+  adminDashboardSchema,
   adminOrderListQuerySchema,
   adminOrderListSchema,
   adminOrderSchema,
@@ -39,6 +40,14 @@ export class AdminController {
     use: [this.admin()],
     schema: { response: adminStatsSchema },
     handler: () => this.service.stats(),
+  });
+
+  adminDashboard = $action({
+    method: "GET",
+    path: "/admin/dashboard",
+    use: [this.admin()],
+    schema: { response: adminDashboardSchema },
+    handler: () => this.service.dashboard(),
   });
 
   adminRefs = $action({

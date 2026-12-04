@@ -215,57 +215,15 @@
   }
 }
 
-/* Espace d'administration : pages de la boutique dans le shell /admin. */
+/* Espace d'administration (/admin) : thème clair façon admin Promontres. */
 @layer components {
-  .admin-page {
-    display: block;
-    padding: 1.5rem;
-    background: transparent;
-    min-height: 0;
+  .adm,
+  .adm * {
+    border-color: #e8e8e5;
   }
-  .admin-label {
-    display: grid;
-    gap: 0.375rem;
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .admin-label .field {
-    text-transform: none;
+  .adm h1,
+  .adm h2 {
+    margin: 0;
     letter-spacing: normal;
-    color: var(--ink);
-  }
-  .admin-table {
-    width: 100%;
-    /* Sur téléphone, le tableau défile plutôt que d'écraser ses colonnes. */
-    min-width: 46rem;
-    border-collapse: collapse;
-    font-size: 0.875rem;
-  }
-  .admin-table th {
-    text-align: left;
-    font-weight: 500;
-    font-size: 0.6875rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-    padding: 0.75rem;
-    border-bottom: 1px solid var(--ink);
-    white-space: nowrap;
-  }
-  .admin-table td {
-    padding: 0.75rem;
-    border-bottom: 1px solid var(--line);
-    vertical-align: middle;
-  }
-  .admin-table .eyebrow,
-  .admin-table .badge-drop,
-  .admin-table .badge-warn {
-    white-space: nowrap;
-  }
-  .admin-table .num {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
   }
 }
