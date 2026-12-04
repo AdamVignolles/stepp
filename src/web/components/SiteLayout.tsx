@@ -1,5 +1,4 @@
 import { DialogProvider, Toaster, TooltipProvider } from "@alepha/ui";
-import { ButtonUser } from "@alepha/ui/shell";
 import { useAuth } from "alepha/react/auth";
 import { Link, NestedView } from "alepha/react/router";
 
@@ -23,7 +22,7 @@ const SiteLayout = () => {
                 <Link href="/catalogue" className="tab">
                   Catalogue
                 </Link>
-                <Link href="/mes-commandes" className="tab">
+                <Link href="/compte/commandes" className="tab">
                   Commandes
                 </Link>
               </nav>
@@ -36,7 +35,15 @@ const SiteLayout = () => {
                     Admin
                   </Link>
                 ) : null}
-                <ButtonUser />
+                {user ? (
+                  <Link href="/compte" className="tab">
+                    Mon compte
+                  </Link>
+                ) : (
+                  <Link href="/auth/login" className="tab">
+                    Connexion
+                  </Link>
+                )}
               </div>
             </div>
             {/* Sur téléphone, la navigation passe sur une seconde ligne. */}
@@ -50,7 +57,7 @@ const SiteLayout = () => {
               <Link href="/catalogue" className="tab">
                 Catalogue
               </Link>
-              <Link href="/mes-commandes" className="tab">
+              <Link href="/compte/commandes" className="tab">
                 Commandes
               </Link>
             </nav>
@@ -73,8 +80,8 @@ const SiteLayout = () => {
                   Boutique
                 </div>
                 <p className="mt-3">
-                  Sneakers · Running · Trail · Randonnée · Ville · Boots ·
-                  Sandales
+                  Sneakers · Running · Trail · Randonnée · Ville · Basketball ·
+                  Boots · Sandales
                 </p>
               </div>
               <div className="text-sm">

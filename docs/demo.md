@@ -23,7 +23,10 @@
 4. **Panier** : ajouter deux pointures, passer une ligne à 2, retirer
    l'autre. Le total suit.
 5. **Commande** : « Valider la commande » → confirmation (statut Confirmée,
-   numéro, lignes). Ouvrir « Commandes » : elle est dans l'historique.
+   numéro, lignes, suivi en trois étapes). Ouvrir « Mon compte » : vue
+   d'ensemble (chiffres, dernières commandes, panier), puis Profil (changer
+   prénom et nom), Commandes (filtre par statut), Sécurité (mot de passe,
+   sessions ouvertes) et « Se déconnecter ».
 6. **Sécurité** (dire plutôt que montrer, ou montrer dans l'onglet réseau) :
    l'URL d'une commande d'un autre compte répond « Commande introuvable » ;
    `/api/admin/products` répond 403 pour ce client.

@@ -76,7 +76,13 @@ export class SeedService {
       const present = await this.repos.products.count({
         slug: { inArray: slugs },
       });
-      if (present * 2 >= slugs.length) return;
+      if (present * 2 >= slugs.length) {
+        const refreshed = await this.refreshPhotos(rows);
+        if (refreshed > 0) {
+          this.log.info(`Catalogue de démo : ${refreshed} photos ajoutées.`);
+        }
+        return;
+      }
       const count = await this.seedFromCsv();
       this.log.info(`Catalogue de démo chargé : ${count} produits.`);
     },
@@ -86,6 +92,33 @@ export class SeedService {
     const count = await this.seed(this.parseCsv(this.csv));
     await this.retireLegacy();
     return count;
+  }
+
+  /**
+   * Remplace les illustrations (/demo/*.svg) par la photo du CSV quand il en
+   * a une. Une image choisie dans l'admin n'est jamais touchée : seules les
+   * illustrations d'origine sont mises à jour. Retourne le nombre de photos.
+   */
+  async refreshPhotos(rows: SeedRow[]): Promise<number> {
+    let changed = 0;
+    for (const row of rows) {
+      if (!/^https?:\/\//.test(row.imageUrl)) continue;
+      const product = await this.repos.products.findOne({
+        where: { slug: { eq: this.slugOf(row) } },
+      });
+      if (!product) continue;
+      const images = await this.repos.productImages.findMany({
+        where: { productId: { eq: product.id } },
+      });
+      for (const image of images) {
+        if (!image.imageUrl.startsWith("/demo/")) continue;
+        await this.repos.productImages.updateById(image.id, {
+          imageUrl: row.imageUrl,
+        });
+        changed++;
+      }
+    }
+    return changed;
   }
 
   /**

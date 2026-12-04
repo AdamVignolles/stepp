@@ -16,7 +16,8 @@ des commandes et espace d'administration. **Aucun paiement ni livraison réels.*
 | Visiteur       | `/`, `/catalogue`, `/produit/:slug`      | parcourir, chercher, filtrer (marque, catégorie, prix, pointure), trier, paginer, voir le stock |
 | Client         | `/auth/register`, `/auth/login`          | créer un compte, se connecter, se déconnecter                                                   |
 | Client         | `/panier`                                | ajouter une pointure, changer la quantité, retirer une ligne                                    |
-| Client         | `/commande/:id`, `/mes-commandes`        | valider la commande simulée, la retrouver dans l'historique                                     |
+| Client         | `/commande/:id`                          | valider la commande simulée, suivre son statut (confirmée, en préparation, expédiée)            |
+| Client         | `/compte`                                | espace client : vue d'ensemble, profil, commandes (filtrées par statut), panier, sécurité       |
 | Administrateur | `/admin`                                 | tableau de bord : chiffres clés, ventes sur 14 jours, dernières commandes, stocks faibles       |
 | Administrateur | `/admin/produits`, `/admin/produits/:id` | créer, modifier, mettre en ligne, archiver un produit ; pointures, SKU, stock, prix spécifique  |
 | Administrateur | `/admin/commandes`                       | faire évoluer le statut selon les transitions autorisées                                        |
@@ -67,9 +68,14 @@ Hoka, Asics, New Balance, Salomon, Dr. Martens, Paraboot, Birkenstock…), en
 Sandales). Nom, catégorie et prix public ont été relevés le 4 décembre 2026
 sur les sites des marques ou de revendeurs français (Foot Locker, i-Run,
 Courir, Sportsshoes…) ; la colonne `source_url` donne la page de chaque prix.
-Les descriptions sont rédigées par nous ; les photos sont remplacées par des
-illustrations (`public/demo/`), les photos des marques n'étant pas libres de
-droits. Le stock est fictif et varie par pointure (`42:0` = épuisée) : La
+Les descriptions sont rédigées par nous. Les photos (178 sur 198) sont
+affichées depuis les serveurs d'images des marques et revendeurs (Foot Locker,
+Dr. Martens, Sportsshoes, Veja…, vérifiées dans un navigateur), sans copie dans le dépôt : elles restent
+leur propriété, utilisées ici pour une démo scolaire. Si une photo ne répond
+plus, le site affiche l'illustration de la catégorie (`public/demo/`) ; 20
+modèles n'ont pas de photo utilisable. Une base déjà remplie reçoit les photos au démarrage
+(seules les illustrations d'origine sont remplacées, jamais une image choisie
+dans l'admin). La CSP autorise donc les images `https:`. Le stock est fictif et varie par pointure (`42:0` = épuisée) : La
 Sportiva Ultra Raptor 3 est épuisée et Merrell Moab 3 Gore-Tex en stock
 faible, pour la démo.
 

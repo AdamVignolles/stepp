@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { ProductStatus } from "../../api/entities/products.ts";
 import type { AdminProductList } from "../../api/schemas/adminSchemas.ts";
 import { formatEuros } from "../components/PriceTag.tsx";
+import ShoeImage from "../components/ShoeImage.tsx";
 import { productStatusLabels } from "./adminLabels.ts";
 import {
   Badge,
@@ -103,7 +104,7 @@ const AdminProductsPage = ({ list, q: initialQ }: AdminProductsPageProps) => {
                   className="flex items-center gap-3 text-[#111111] no-underline"
                 >
                   <span className="product-shade size-11 shrink-0 overflow-hidden rounded-md">
-                    {p.image ? <img src={p.image} alt="" /> : null}
+                    <ShoeImage src={p.image} lazy />
                   </span>
                   <span className="min-w-0">
                     <span className="block text-xs text-[#6b6b6b]">

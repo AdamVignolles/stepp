@@ -3,6 +3,7 @@ import { $repository } from "alepha/orm";
 import { describe, expect, it } from "vitest";
 
 import { ProductsController } from "../src/api/controllers/ProductsController.ts";
+import { productImages } from "../src/api/entities/productImages.ts";
 import { products } from "../src/api/entities/products.ts";
 import { productVariants } from "../src/api/entities/productVariants.ts";
 import { ApiModule } from "../src/api/index.ts";
@@ -42,6 +43,7 @@ const rows: SeedRow[] = [
 class Repos {
   products = $repository(products);
   variants = $repository(productVariants);
+  images = $repository(productImages);
 }
 
 const setup = async () => {
@@ -261,6 +263,42 @@ describe("seed", () => {
       where: { slug: { eq: "veja-campo" } },
     });
     expect(product?.description).toBe("Sneaker en cuir");
+  });
+
+  it("remplace les illustrations par les photos du CSV, pas les images de l'admin", async () => {
+    const { seed, repos } = await setup();
+    const base = {
+      category: "Sneakers",
+      priceCents: 14000,
+      sizes: [40],
+      demoStock: 5,
+    };
+    await seed.seed([
+      { ...base, brand: "Veja", productName: "Campo", imageUrl: "/demo/x.svg" },
+      { ...base, brand: "Veja", productName: "Esplar", imageUrl: "/admin.jpg" },
+    ]);
+
+    const changed = await seed.refreshPhotos([
+      {
+        ...base,
+        brand: "Veja",
+        productName: "Campo",
+        imageUrl: "https://cdn.exemple.fr/campo.jpg",
+      },
+      {
+        ...base,
+        brand: "Veja",
+        productName: "Esplar",
+        imageUrl: "https://cdn.exemple.fr/esplar.jpg",
+      },
+    ]);
+
+    expect(changed).toBe(1);
+    const urls = (await repos.images.findMany())
+      .map((i) => i.imageUrl)
+      .filter((u) => !u.startsWith("/demo/shoe"))
+      .sort();
+    expect(urls).toEqual(["/admin.jpg", "https://cdn.exemple.fr/campo.jpg"]);
   });
 
   it("retire les produits des marques fictives", async () => {

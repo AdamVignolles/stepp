@@ -12,7 +12,7 @@ Dernier passage : 4 décembre 2026, 45 tests verts sur SQLite et Postgres.
 | --- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Un visiteur consulte le catalogue, cherche un produit et filtre par marque, catégorie, prix et pointure.      | Test : `catalogue.spec` « cherche par nom de produit ou de marque », « filtre par catégorie, prix et pointure en stock », « pagine les résultats ». Démo : étape 1.                                     |
 | 2   | Une fiche affiche les variantes et le stock disponible.                                                       | Démo : étape 2 (pointures épuisées grisées, « Plus que N en stock »). API : `GET /api/products/:id` renvoie `variants[].stock`.                                                                         |
-| 3   | Un client crée un compte, se connecte et se déconnecte.                                                       | Test : `accounts.spec` « se connecte avec le bon mot de passe et refuse le mauvais ». Démo : étape 3 (déconnexion par le menu du compte).                                                               |
+| 3   | Un client crée un compte, se connecte et se déconnecte.                                                       | Test : `accounts.spec` « se connecte avec le bon mot de passe et refuse le mauvais ». Démo : étape 3 (déconnexion depuis « Mon compte »).                                                               |
 | 4   | Un client ajoute une pointure au panier, modifie la quantité et retire une ligne.                             | Test : `cart-orders.spec` « cumule la même pointure… », « modifie la quantité puis retire une ligne ». Démo : étape 4.                                                                                  |
 | 5   | Une commande fictive est créée et apparaît dans l'historique.                                                 | Test : `cart-orders.spec` « crée la commande, décrémente le stock et vide le panier ». Démo : étape 5.                                                                                                  |
 | 6   | Le stock est vérifié et mis à jour côté serveur lors de la commande.                                          | Test : « refuse une quantité au-delà du stock (409) », « deux clients sur la dernière paire : un seul passe, le stock reste à 0 ».                                                                      |
@@ -45,5 +45,6 @@ Dernier passage : 4 décembre 2026, 45 tests verts sur SQLite et Postgres.
 - Statut initial `confirmed` ; transitions `confirmed → preparing → shipped`,
   `cancelled` possible tant que la commande n'est pas expédiée ; l'annulation
   remet le stock.
-- Photos : illustrations SVG maison (`public/demo/`), aucune photo de revendeur.
+- Photos : celles des marques et revendeurs, affichées depuis leurs serveurs ;
+  illustration SVG de la catégorie (`public/demo/`) si une photo manque.
 - Branches `feat/…` / `fix/…`, revue par l'autre, fusion en squash (`CLAUDE.md`).

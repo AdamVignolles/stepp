@@ -2,6 +2,7 @@ import { Link } from "alepha/react/router";
 
 import type { ProductCard as ProductCardData } from "../../api/schemas/productSchemas.ts";
 import PriceTag from "./PriceTag.tsx";
+import ShoeImage from "./ShoeImage.tsx";
 
 export interface ProductCardProps {
   product: ProductCardData;
@@ -12,9 +13,12 @@ const ProductCard = ({ product }: ProductCardProps) => {
   return (
     <Link href={`/produit/${product.slug}`} className="product-card block">
       <div className="product-shade">
-        {product.image ? (
-          <img src={product.image.url} alt={product.image.alt} loading="lazy" />
-        ) : null}
+        <ShoeImage
+          src={product.image?.url}
+          alt={product.image?.alt}
+          category={product.category.slug}
+          lazy
+        />
       </div>
       <div className="mt-3 flex items-start justify-between gap-3">
         <div>

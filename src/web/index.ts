@@ -1,4 +1,3 @@
-import { AccountDialog } from "@alepha/ui/account";
 import { AuthRouter } from "@alepha/ui/auth";
 import { $module } from "alepha";
 import { AlephaReactAuth } from "alepha/react/auth";
@@ -9,9 +8,8 @@ import { ShopAdminRouter } from "./admin/ShopAdminRouter.ts";
 import { AppRouter } from "./AppRouter.ts";
 
 /**
- * AuthRouter mounts /auth/*, ShopAdminRouter our own light /admin, and
- * AccountDialog declares the account dialog the user menu opens, drawn by the
- * layout's DialogProvider: there is nothing to declare beyond listing them.
+ * AuthRouter mounts /auth/*, ShopAdminRouter our own light /admin, and the
+ * customer account area lives in AppRouter (/compte), in the shop's style.
  *
  * Each page and section hides itself when the action behind it is missing
  * from /api/_links, so deleting a module from ApiModule removes its screens
@@ -21,5 +19,5 @@ import { AppRouter } from "./AppRouter.ts";
 export const WebModule = $module({
   name: "stepp.web",
   imports: [AlephaReactAuth, AlephaReactI18n, AlephaReactUi],
-  services: [AppRouter, AuthRouter, AccountDialog, ShopAdminRouter],
+  services: [AppRouter, AuthRouter, ShopAdminRouter],
 });

@@ -189,6 +189,11 @@
     height: auto;
     transition: transform 0.3s;
   }
+  /* Photos sur fond blanc : le blanc se fond dans le gris --shade. */
+  img.is-photo {
+    mix-blend-mode: multiply;
+    object-fit: contain;
+  }
   .product-card:hover .product-shade img {
     transform: scale(1.04);
   }
@@ -225,5 +230,58 @@
   .adm h2 {
     margin: 0;
     letter-spacing: normal;
+  }
+}
+
+/* Espace client (/compte) : navigation à filets, comme le compte Promontres. */
+@layer components {
+  .account-link {
+    display: block;
+    padding: 0.7rem 0;
+    color: var(--muted);
+    white-space: nowrap;
+    text-align: left;
+    border-bottom: 1px solid transparent;
+  }
+  @media (min-width: 768px) {
+    .account-link {
+      padding: 0.75rem 0;
+      border-bottom-color: var(--line);
+    }
+  }
+  .account-link:hover,
+  .account-link[aria-current="page"] {
+    color: var(--ink);
+  }
+  .account-link[aria-current="page"] {
+    border-bottom-color: var(--ink);
+  }
+  .stat {
+    border: 1px solid var(--line);
+    padding: 1.1rem 1.25rem;
+  }
+  .stat strong {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 1.6rem;
+    font-weight: 500;
+  }
+  .order-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .order-steps li {
+    border-top: 2px solid var(--line);
+    padding-top: 0.6rem;
+  }
+  .order-steps li[data-done] {
+    border-top-color: var(--ink);
+    color: var(--ink);
+  }
+  .order-steps li[aria-current="step"] {
+    font-weight: 500;
   }
 }
