@@ -1,3 +1,5 @@
+// JavaScript plutôt que TypeScript : le projet n'embarque pas les types de Node,
+// et ce lanceur n'a besoin que de process et de node:fs.
 /**
  * `bun run seed` : recharge le catalogue de démo dans la base qu'utilise
  * `bun run dev`.

@@ -58,7 +58,9 @@ describe("comptes", () => {
     const user = await register("alice@exemple.fr");
 
     expect((await login("alice@exemple.fr")).id).toBe(user.id);
-    await expect(login("alice@exemple.fr", "mauvais")).rejects.toThrow();
+    await expect(login("alice@exemple.fr", "mauvais")).rejects.toThrow(
+      "Invalid credentials",
+    );
   });
 
   it("un compte désactivé par l'admin ne peut plus se connecter", async () => {
@@ -72,7 +74,9 @@ describe("comptes", () => {
       { params: { id: alice.id }, body: { enabled: false } },
       asAdmin,
     );
-    await expect(login("alice@exemple.fr")).rejects.toThrow();
+    await expect(login("alice@exemple.fr")).rejects.toThrow(
+      "Invalid credentials",
+    );
 
     await admin.adminSetAccountEnabled.run(
       { params: { id: alice.id }, body: { enabled: true } },

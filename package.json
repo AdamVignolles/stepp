@@ -9,7 +9,7 @@
     "lint": "alepha lint",
     "typecheck": "alepha typecheck",
     "verify": "alepha verify",
-    "seed": "bun seed/run.ts",
+    "seed": "bun seed/run.mjs",
     "db:up": "docker compose up -d"
   },
   "dependencies": {
