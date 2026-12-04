@@ -14,6 +14,7 @@ const categories = [
   { slug: "trail", name: "Trail" },
   { slug: "randonnee", name: "Randonnée" },
   { slug: "ville", name: "Ville" },
+  { slug: "basketball", name: "Basketball" },
   { slug: "boots", name: "Boots" },
   { slug: "sandales", name: "Sandales" },
 ];

@@ -68,14 +68,16 @@ describe("catalogue", () => {
     expect(list.items.map((p) => p.name)).not.toContain("Tempo Route");
   });
 
-  it("cherche par nom de produit ou de marque", async () => {
+  it("cherche par nom de produit, de marque ou de catégorie", async () => {
     const { ctrl } = await setup();
 
     const byName = await ctrl.listProducts.run({ query: { q: "runner" } });
     const byBrand = await ctrl.listProducts.run({ query: { q: "atelier" } });
+    const byCategory = await ctrl.listProducts.run({ query: { q: "trail" } });
 
     expect(byName.items.map((p) => p.name)).toEqual(["Runner Urbain"]);
     expect(byBrand.total).toBe(2);
+    expect(byCategory.items.map((p) => p.name)).toEqual(["Crête GTX"]);
   });
 
   it("filtre par catégorie, prix et pointure en stock", async () => {

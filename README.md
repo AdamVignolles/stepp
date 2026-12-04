@@ -57,7 +57,25 @@ bun run dev
 
 Le site s'ouvre sur http://localhost:5173. Au premier lancement, `.env` est
 créé depuis `.env.example`, la base SQLite locale est créée et le catalogue de
-démo (22 modèles, `seed/seed-sources.csv`) est chargé automatiquement.
+démo est chargé automatiquement.
+
+### Catalogue de démo
+
+`seed/seed-sources.csv` : **198 modèles réels** de 31 marques (Nike, adidas,
+Hoka, Asics, New Balance, Salomon, Dr. Martens, Paraboot, Birkenstock…), en
+8 catégories (Sneakers, Running, Trail, Randonnée, Basketball, Ville, Boots,
+Sandales). Nom, catégorie et prix public ont été relevés le 4 décembre 2026
+sur les sites des marques ou de revendeurs français (Foot Locker, i-Run,
+Courir, Sportsshoes…) ; la colonne `source_url` donne la page de chaque prix.
+Les descriptions sont rédigées par nous ; les photos sont remplacées par des
+illustrations (`public/demo/`), les photos des marques n'étant pas libres de
+droits. Le stock est fictif et varie par pointure (`42:0` = épuisée) : La
+Sportiva Ultra Raptor 3 est épuisée et Merrell Moab 3 Gore-Tex en stock
+faible, pour la démo.
+
+Une base qui n'a pas encore ce catalogue le reçoit au démarrage ; les
+produits des marques fictives du premier jeu de test sont alors retirés
+(archivés s'ils ont déjà été commandés).
 
 ### Avec PostgreSQL (comme en démo)
 

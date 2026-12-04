@@ -72,7 +72,10 @@ const SiteLayout = () => {
                 <div className="eyebrow" style={{ color: "#a3a3a3" }}>
                   Boutique
                 </div>
-                <p className="mt-3">Running · Lifestyle · Trail · Ville</p>
+                <p className="mt-3">
+                  Sneakers · Running · Trail · Randonnée · Ville · Boots ·
+                  Sandales
+                </p>
               </div>
               <div className="text-sm">
                 <div className="eyebrow" style={{ color: "#a3a3a3" }}>

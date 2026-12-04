@@ -20,7 +20,7 @@ Dernier passage : 4 décembre 2026, 45 tests verts sur SQLite et Postgres.
 | 8   | Un non-administrateur n'accède pas aux opérations d'administration via l'API.                                 | Test : `admin.spec` « refuse un visiteur (401) et un client connecté (403) ». Démo : étape 6.                                                                                                           |
 | 9   | Un administrateur crée, modifie, archive un produit, modifie le stock et met à jour le statut d'une commande. | Test : `admin.spec` « crée un brouillon, ajoute des pointures puis le publie », « ajuste le stock… », « archive un produit déjà commandé… », « suit les transitions autorisées… ». Démo : étapes 7 à 9. |
 | 10  | Les pages principales restent utilisables sur mobile.                                                         | Contrôle automatique à 390 px (iPhone 13) : aucune page ne déborde ; navigation sur deux lignes, tableaux admin défilants. **À refaire sur un vrai téléphone** : étape 10.                              |
-| 11  | Le projet se lance depuis le README avec un jeu de données de test.                                           | README « Installer et lancer » : `bun install`, `bun run dev`, catalogue de 22 modèles chargé tout seul.                                                                                                |
+| 11  | Le projet se lance depuis le README avec un jeu de données de test.                                           | README « Installer et lancer » : `bun install`, `bun run dev`, catalogue de 198 modèles réels chargé tout seul.                                                                                         |
 
 ## Règles de validation et sécurité (§8)
 

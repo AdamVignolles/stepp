@@ -143,9 +143,18 @@ export class CatalogService {
       const matchingBrands = await this.repos.brands.findMany({
         where: { name: { contains: q } },
       });
+      // Le texte cherché peut aussi être une catégorie (« trail », « boots »).
+      const matchingCategories = await this.repos.categories.findMany({
+        where: { name: { contains: q } },
+      });
       const or: Record<string, unknown>[] = [{ name: { contains: q } }];
       if (matchingBrands.length > 0) {
         or.push({ brandId: { inArray: matchingBrands.map((b) => b.id) } });
+      }
+      if (matchingCategories.length > 0) {
+        or.push({
+          categoryId: { inArray: matchingCategories.map((c) => c.id) },
+        });
       }
       and.push({ or });
     }

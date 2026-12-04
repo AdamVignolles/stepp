@@ -13,10 +13,11 @@
 ## Parcours client
 
 1. **Catalogue** (`/catalogue`) : chercher « trail », filtrer Marque =
-   Atelier Nord, pointure 42, prix max 150 €. Montrer l'état vide
+   Hoka, pointure 42, prix max 170 €. Montrer l'état vide
    (« zzz »), puis « Effacer les filtres ». Trier par prix croissant.
-2. **Fiche produit** : ouvrir Approche Sentier, toutes pointures épuisées ;
-   puis Crête GTX : choisir une pointure, « Plus que 2 paires » s'affiche.
+2. **Fiche produit** : ouvrir La Sportiva Ultra Raptor 3, toutes pointures
+   épuisées ; puis Merrell Moab 3 Gore-Tex : choisir une pointure, « Plus que
+   2 paires » s'affiche.
 3. **Compte** : « Ajouter au panier » sans être connecté renvoie vers la
    connexion ; créer un compte client et revenir sur la fiche.
 4. **Panier** : ajouter deux pointures, passer une ligne à 2, retirer
@@ -30,11 +31,11 @@
 ## Parcours administrateur
 
 7. **Tableau de bord** (`/admin`) : chiffres clés, ventes des 14 derniers
-   jours, dernières commandes ; Crête GTX apparaît dans « Stocks faibles »
-   si sa pointure est passée sous 3 paires.
+   jours, dernières commandes ; « Stocks faibles » liste entre autres Moab 3
+   Gore-Tex, dont la pointure commandée vient de baisser.
 8. **Produits** : « Nouveau produit » (brouillon), enregistrer, ajouter les
    pointures 42 et 42,5, passer en ligne, « Voir sur la boutique ». Puis
-   archiver Crête GTX, déjà commandée : elle sort du catalogue mais la
+   archiver Moab 3 Gore-Tex, déjà commandée : elle sort du catalogue mais la
    commande du client reste lisible.
 9. **Commandes** : passer la commande du client en préparation puis
    expédiée ; montrer qu'« Annuler » n'est plus proposé.
