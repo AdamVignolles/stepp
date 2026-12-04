@@ -25,6 +25,12 @@ const SiteLayout = () => {
                 <Link href="/catalogue" className="tab sm:hidden">
                   Catalogue
                 </Link>
+                <Link href="/mes-commandes" className="tab hidden sm:inline">
+                  Commandes
+                </Link>
+                <Link href="/panier" className="tab">
+                  Panier
+                </Link>
                 <ButtonUser />
               </div>
             </div>

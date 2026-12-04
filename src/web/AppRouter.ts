@@ -1,25 +1,39 @@
 import { z } from "alepha";
 import { $page } from "alepha/react/router";
+import { $secure } from "alepha/security";
 import { HttpError } from "alepha/server";
 import { $client } from "alepha/server/links";
 
+import type { CartController } from "../api/controllers/CartController.ts";
+import type { OrdersController } from "../api/controllers/OrdersController.ts";
 import type { ProductsController } from "../api/controllers/ProductsController.ts";
 import type { CatalogueQuery } from "./pages/CataloguePage.tsx";
+import type { OrderPageProps } from "./pages/OrderPage.tsx";
 import type { ProductPageProps } from "./pages/ProductPage.tsx";
 
 /**
  * Routes du site (cahier des charges §3).
  * J0 : accueil. J1 : /catalogue, /produit/:slug.
- * J2 : /panier, /commande/:id, /mes-commandes.
+ * J2 : /panier, /commande/:id, /mes-commandes (connexion requise : un
+ *      visiteur est renvoyé vers /auth/login puis ramené ici).
  * Connexion (/auth/login), inscription (/auth/register) et /admin sont
  * fournis par @alepha/ui.
  */
 export class AppRouter {
   protected readonly products = $client<ProductsController>();
+  protected readonly carts = $client<CartController>();
+  protected readonly orders = $client<OrdersController>();
 
   layout = $page({
     lazy: () => import("./components/SiteLayout.tsx"),
-    children: (): any[] => [this.home, this.catalogue, this.product],
+    children: (): any[] => [
+      this.home,
+      this.catalogue,
+      this.product,
+      this.cart,
+      this.order,
+      this.myOrders,
+    ],
   });
 
   home = $page({
@@ -124,5 +138,42 @@ export class AppRouter {
         throw error;
       }
     },
+  });
+
+  cart = $page({
+    path: "/panier",
+    head: { title: "Panier · stepp" },
+    use: [$secure()],
+    lazy: () => import("./pages/CartPage.tsx"),
+    loader: async () => ({ cart: await this.carts.getCart() }),
+  });
+
+  order = $page({
+    path: "/commande/:id",
+    head: { title: "Commande · stepp" },
+    use: [$secure()],
+    schema: { params: z.object({ id: z.text() }) },
+    lazy: () => import("./pages/OrderPage.tsx"),
+    loader: async ({ params }): Promise<OrderPageProps> => {
+      try {
+        return {
+          order: await this.orders.getOrder({ params: { id: params.id } }),
+        };
+      } catch (error) {
+        // Inconnue, mal formée ou à un autre client : même réponse.
+        if (error instanceof HttpError && [400, 404].includes(error.status)) {
+          return { order: undefined };
+        }
+        throw error;
+      }
+    },
+  });
+
+  myOrders = $page({
+    path: "/mes-commandes",
+    head: { title: "Mes commandes · stepp" },
+    use: [$secure()],
+    lazy: () => import("./pages/MyOrdersPage.tsx"),
+    loader: async () => ({ orders: await this.orders.listMyOrders() }),
   });
 }

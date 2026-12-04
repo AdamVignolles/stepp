@@ -1,8 +1,10 @@
 import { useToast } from "@alepha/ui";
+import { useClient } from "alepha/react";
 import { useAuth } from "alepha/react/auth";
 import { Link, useRouter } from "alepha/react/router";
 import { useState } from "react";
 
+import type { CartController } from "../../api/controllers/CartController.ts";
 import type { ProductDetail } from "../../api/schemas/productSchemas.ts";
 import EmptyState from "../components/EmptyState.tsx";
 import PriceTag from "../components/PriceTag.tsx";
@@ -33,7 +35,9 @@ const ProductView = ({ product }: { product: ProductDetail }) => {
   const { user } = useAuth();
   const router = useRouter();
   const toast = useToast();
+  const cartApi = useClient<CartController>();
   const [variantId, setVariantId] = useState<string | undefined>();
+  const [adding, setAdding] = useState(false);
   const variant = product.variants.find((v) => v.id === variantId);
   const image = product.images[0];
 
@@ -46,12 +50,26 @@ const ProductView = ({ product }: { product: ProductDetail }) => {
       });
       return;
     }
-    // L'API panier (POST /api/cart/items, contrat dans
-    // src/api/schemas/cartSchemas.ts) arrive au jalon J2.
-    toast.show(
-      `Pointure ${variant.size} sélectionnée. Le panier arrive bientôt.`,
-      "info",
-    );
+    setAdding(true);
+    try {
+      // Seuls la pointure et la quantité partent : le serveur fixe le prix.
+      await cartApi.addCartItem({
+        body: { variantId: variant.id, quantity: 1 },
+      });
+      toast.success(
+        `${product.name}, pointure ${variant.size}, ajouté au panier`,
+        {
+          action: {
+            label: "Voir le panier",
+            onClick: () => router.push("/panier"),
+          },
+        },
+      );
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Ajout impossible");
+    } finally {
+      setAdding(false);
+    }
   };
 
   return (
@@ -107,7 +125,7 @@ const ProductView = ({ product }: { product: ProductDetail }) => {
           <button
             type="button"
             className="btn mt-6 w-full sm:w-auto"
-            disabled={!variant}
+            disabled={!variant || adding}
             onClick={addToCart}
           >
             Ajouter au panier

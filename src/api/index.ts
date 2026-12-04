@@ -2,9 +2,13 @@ import { $module } from "alepha";
 import { AlephaApiUsers } from "alepha/api/users";
 import { AlephaOrm } from "alepha/orm";
 
+import { CartController } from "./controllers/CartController.ts";
+import { OrdersController } from "./controllers/OrdersController.ts";
 import { ProductsController } from "./controllers/ProductsController.ts";
 import { Realm } from "./Realm.ts";
+import { CartService } from "./services/CartService.ts";
 import { CatalogService } from "./services/CatalogService.ts";
+import { OrderService } from "./services/OrderService.ts";
 import { SeedService } from "./services/SeedService.ts";
 
 /**
@@ -17,5 +21,14 @@ import { SeedService } from "./services/SeedService.ts";
 export const ApiModule = $module({
   name: "stepp.api",
   imports: [AlephaOrm, AlephaApiUsers],
-  services: [Realm, CatalogService, SeedService, ProductsController],
+  services: [
+    Realm,
+    CatalogService,
+    CartService,
+    OrderService,
+    SeedService,
+    ProductsController,
+    CartController,
+    OrdersController,
+  ],
 });
