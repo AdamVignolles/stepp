@@ -1,9 +1,12 @@
 import { DialogProvider, Toaster, TooltipProvider } from "@alepha/ui";
 import { ButtonUser } from "@alepha/ui/shell";
+import { useAuth } from "alepha/react/auth";
 import { Link, NestedView } from "alepha/react/router";
 
 /** En-tête, contenu, pied de page noir : la structure de Promontres. */
 const SiteLayout = () => {
+  const { user } = useAuth();
+  const isAdmin = (user?.roles ?? []).includes("admin");
   return (
     <TooltipProvider>
       <DialogProvider>
@@ -31,6 +34,11 @@ const SiteLayout = () => {
                 <Link href="/panier" className="tab">
                   Panier
                 </Link>
+                {isAdmin ? (
+                  <Link href="/admin" className="tab">
+                    Admin
+                  </Link>
+                ) : null}
                 <ButtonUser />
               </div>
             </div>

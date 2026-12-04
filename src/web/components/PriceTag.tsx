@@ -20,6 +20,20 @@ export const formatEuros = (cents: number): string => {
   return `${sign}${euros},${rest} €`;
 };
 
+/**
+ * Lit un montant saisi en euros ("129", "129,9", "1 290.50 €") et le rend en
+ * centimes entiers. `undefined` si la saisie n'est pas un montant positif.
+ */
+export const parseEuros = (text: string): number | undefined => {
+  const clean = text.replace(/[\s\u00a0€]/g, "").replace(",", ".");
+  if (!/^\d+(\.\d{0,2})?$/.test(clean)) return undefined;
+  return Math.round(Number(clean) * 100);
+};
+
+/** Centimes vers la saisie d'un champ : 12990 → "129,90". */
+export const centsToInput = (cents: number): string =>
+  `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, "0")}`;
+
 const PriceTag = ({ cents, from }: PriceTagProps) => {
   return (
     <span className="price">

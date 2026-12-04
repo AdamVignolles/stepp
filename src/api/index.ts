@@ -2,10 +2,12 @@ import { $module } from "alepha";
 import { AlephaApiUsers } from "alepha/api/users";
 import { AlephaOrm } from "alepha/orm";
 
+import { AdminController } from "./controllers/AdminController.ts";
 import { CartController } from "./controllers/CartController.ts";
 import { OrdersController } from "./controllers/OrdersController.ts";
 import { ProductsController } from "./controllers/ProductsController.ts";
 import { Realm } from "./Realm.ts";
+import { AdminService } from "./services/AdminService.ts";
 import { CartService } from "./services/CartService.ts";
 import { CatalogService } from "./services/CatalogService.ts";
 import { OrderService } from "./services/OrderService.ts";
@@ -27,8 +29,10 @@ export const ApiModule = $module({
     CartService,
     OrderService,
     SeedService,
+    AdminService,
     ProductsController,
     CartController,
     OrdersController,
+    AdminController,
   ],
 });

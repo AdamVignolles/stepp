@@ -6,6 +6,7 @@ import { AlephaReactAuth } from "alepha/react/auth";
 import { AlephaReactI18n } from "alepha/react/i18n";
 import { AlephaReactUi } from "alepha/react/ui";
 
+import { ShopAdminRouter } from "./admin/ShopAdminRouter.ts";
 import { AppRouter } from "./AppRouter.ts";
 
 /**
@@ -21,5 +22,11 @@ import { AppRouter } from "./AppRouter.ts";
 export const WebModule = $module({
   name: "stepp.web",
   imports: [AlephaReactAuth, AlephaReactI18n, AlephaReactUi],
-  services: [AppRouter, AuthRouter, AccountDialog, AdminRouter],
+  services: [
+    AppRouter,
+    AuthRouter,
+    AccountDialog,
+    AdminRouter,
+    ShopAdminRouter,
+  ],
 });
