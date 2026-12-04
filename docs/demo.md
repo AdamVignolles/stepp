@@ -7,7 +7,7 @@
 - `bun run db:up`, `DATABASE_URL` Postgres dans `.env`, `bun run dev`.
 - `bun run seed` pour repartir du stock de démo.
 - Deux fenêtres : une normale (client), une privée (admin), déjà connectée
-  avec le compte `ADMIN_EMAIL`.
+  avec `admin` / `admin`.
 - Un téléphone sur le même réseau, ou le site en ligne ouvert dessus.
 
 ## Parcours client
@@ -49,5 +49,5 @@
 
 - Catalogue vide : `bun run seed`.
 - Plus de stock pour la démo : `bun run seed` remet le stock du CSV.
-- Compte admin sans lien « Admin » : vérifier `ADMIN_EMAIL` dans `.env`,
-  se déconnecter puis se reconnecter.
+- Compte admin absent : redémarrer `bun run dev`, il est recréé au
+  démarrage (`admin` / `admin`).

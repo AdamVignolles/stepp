@@ -10,8 +10,8 @@ import { infra } from "alepha/cli/infra";
  *   alepha infra status      # état de la copie déployée
  *
  * Variables à fournir en production (jamais dans Git) : APP_SECRET,
- * DATABASE_URL, ADMIN_EMAIL, et SIGIL_KEY (clé créée depuis l'onglet
- * Settings de la copie stepp/production dans Lore).
+ * DATABASE_URL et SIGIL_KEY (clé créée depuis l'onglet Settings de la copie
+ * stepp/production dans Lore). ADMIN_EMAIL est facultatif.
  */
 export default defineConfig({
   plugins: [

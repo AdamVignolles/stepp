@@ -43,13 +43,11 @@ export class Realm {
       email: "required",
 
       /**
-       * Users have no username by default ("none"): they sign in by email.
-       * Uncomment to change it:
-       * - "email": no field at registration, the username is derived from
-       *   the email, and signs in as well as the email does.
-       * - "optional" / "required": registration asks for one.
+       * "email" : pas de champ à l'inscription, l'identifiant est tiré de
+       * l'e-mail. Il permet surtout la connexion par identifiant, dont le
+       * compte « admin » (AdminAccountService) a besoin.
        */
-      // username: "email",
+      username: "email",
 
       /**
        * Phone numbers are off by default ("none") too. "optional" or

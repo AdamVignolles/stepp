@@ -4,7 +4,7 @@ Chaque critère du cahier des charges (§11), avec ce qui le prouve. « Test »
 renvoie à un test serveur automatique (`bun run test`) ; « Démo » à une étape
 de [`demo.md`](demo.md), à vérifier à la main avant le rendu.
 
-Dernier passage : 4 décembre 2026, 43 tests verts sur SQLite et Postgres.
+Dernier passage : 4 décembre 2026, 45 tests verts sur SQLite et Postgres.
 
 ## Critères de validation (§11)
 
@@ -24,18 +24,18 @@ Dernier passage : 4 décembre 2026, 43 tests verts sur SQLite et Postgres.
 
 ## Règles de validation et sécurité (§8)
 
-| Règle                                                  | Où c'est tenu                                                                                                                                       |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Valider côté serveur nom, prix, pointure, stock.       | Schémas de `src/api/schemas/adminSchemas.ts` ; test « valide les champs côté serveur (§8) ». Contraintes CHECK en base (`stock >= 0`, prix `>= 0`). |
-| Ne jamais croire le prix, le total ou le rôle envoyés. | `CartService` / `OrderService` relisent les prix en base ; test « refuse un prix envoyé par le client ».                                            |
-| Rôle admin attribué par le serveur seulement.          | `ADMIN_EMAIL` dans `Realm.ts` ; test « un client inscrit reçoit le rôle user, même s'il demande admin ».                                            |
-| Un client ne touche qu'à son panier et ses commandes.  | Requêtes filtrées par `userId` ; tests « …la ligne d'un autre », « …la commande d'un autre ».                                                       |
-| Mots de passe jamais en clair.                         | Comptes Alepha (`alepha/api/users`) : mots de passe hachés.                                                                                         |
-| Opérations admin protégées côté API.                   | `$secure({ roles: ["admin"] })` sur toutes les actions de `AdminController`.                                                                        |
-| Commande et stock dans une transaction.                | `OrderService.createFromCart` (`transactional`, décrément conditionnel).                                                                            |
-| Produit déjà commandé archivé, pas supprimé.           | `AdminService.removeProduct` ; test « archive un produit déjà commandé… ».                                                                          |
-| Pas de données bancaires.                              | Aucun champ de paiement ; mention « commande simulée » sur le panier et la confirmation.                                                            |
-| Secrets hors de Git.                                   | `.env` et `.env.production` ignorés ; `.env.example` liste les variables.                                                                           |
+| Règle                                                  | Où c'est tenu                                                                                                                                                  |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Valider côté serveur nom, prix, pointure, stock.       | Schémas de `src/api/schemas/adminSchemas.ts` ; test « valide les champs côté serveur (§8) ». Contraintes CHECK en base (`stock >= 0`, prix `>= 0`).            |
+| Ne jamais croire le prix, le total ou le rôle envoyés. | `CartService` / `OrderService` relisent les prix en base ; test « refuse un prix envoyé par le client ».                                                       |
+| Rôle admin attribué par le serveur seulement.          | Compte `admin` créé par `AdminAccountService` (mot de passe `admin`, choix de démo) ; test « un client inscrit reçoit le rôle user, même s'il demande admin ». |
+| Un client ne touche qu'à son panier et ses commandes.  | Requêtes filtrées par `userId` ; tests « …la ligne d'un autre », « …la commande d'un autre ».                                                                  |
+| Mots de passe jamais en clair.                         | Comptes Alepha (`alepha/api/users`) : mots de passe hachés.                                                                                                    |
+| Opérations admin protégées côté API.                   | `$secure({ roles: ["admin"] })` sur toutes les actions de `AdminController`.                                                                                   |
+| Commande et stock dans une transaction.                | `OrderService.createFromCart` (`transactional`, décrément conditionnel).                                                                                       |
+| Produit déjà commandé archivé, pas supprimé.           | `AdminService.removeProduct` ; test « archive un produit déjà commandé… ».                                                                                     |
+| Pas de données bancaires.                              | Aucun champ de paiement ; mention « commande simulée » sur le panier et la confirmation.                                                                       |
+| Secrets hors de Git.                                   | `.env` et `.env.production` ignorés ; `.env.example` liste les variables.                                                                                      |
 
 ## Décisions prises (§12)
 

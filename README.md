@@ -86,13 +86,15 @@ stock courant des pointures concernées.
 
 ### Compte administrateur
 
-Le compte inscrit avec l'adresse `ADMIN_EMAIL` de `.env` devient
-administrateur à sa première connexion. Le rôle n'est jamais attribué par le
-formulaire d'inscription : tout autre compte est un client (`user`).
+Identifiant **`admin`**, mot de passe **`admin`**, en local comme en ligne.
+Le compte est créé au démarrage s'il n'existe pas
+(`src/api/services/AdminAccountService.ts`) ; le lien « Admin » apparaît
+dans l'en-tête et l'administration est sous `/admin`.
 
-1. Mettre `ADMIN_EMAIL=admin@stepp.fr` (par exemple) dans `.env`.
-2. S'inscrire sur `/auth/register` avec cette adresse.
-3. Le lien « Admin » apparaît dans l'en-tête ; l'administration est sous `/admin`.
+⚠️ C'est un choix de démo : sur le site public, n'importe qui peut essayer
+admin / admin. Les données sont fictives ; changez le mot de passe depuis le
+compte si le site sert à autre chose. Les clients, eux, gardent la règle des
+8 caractères minimum, et le rôle n'est jamais attribué par l'inscription.
 
 ## Commandes
 
@@ -113,7 +115,7 @@ DATABASE_TEST_DIALECT=postgres POSTGRES_TEST_URL=postgres://stepp:stepp@localhos
 
 ## Tests
 
-43 tests serveur, verts sur SQLite et sur Postgres :
+45 tests serveur, verts sur SQLite et sur Postgres :
 
 | Fichier                    | Ce qui est vérifié                                                                |
 | -------------------------- | --------------------------------------------------------------------------------- |
@@ -150,5 +152,5 @@ bunx alepha deploy
 ```
 
 Déploie sur Lore (hôte `ovh-adam`). Variables de production, jamais dans
-Git : `ADMIN_EMAIL` et `SIGIL_KEY` (télémétrie Lore) dans `.env.production`.
+Git : `SIGIL_KEY` (télémétrie Lore) dans `.env.production`.
 `APP_SECRET` et `DATABASE_URL` sont fournis par l'hôte.
