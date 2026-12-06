@@ -1,4 +1,8 @@
 import { z } from "alepha";
+import type {
+  MyProfileController,
+  MySessionController,
+} from "alepha/api/users";
 import { $page } from "alepha/react/router";
 import { $secure } from "alepha/security";
 import { HttpError } from "alepha/server";
@@ -14,8 +18,10 @@ import type { ProductPageProps } from "./pages/ProductPage.tsx";
 /**
  * Routes du site (cahier des charges §3).
  * J0 : accueil. J1 : /catalogue, /produit/:slug.
- * J2 : /panier, /commande/:id, /mes-commandes (connexion requise : un
- *      visiteur est renvoyé vers /auth/login puis ramené ici).
+ * J2 : /panier, /commande/:id (connexion requise : un visiteur est
+ *      renvoyé vers /auth/login puis ramené ici).
+ * Espace client /compte : vue d'ensemble, profil, commandes, panier,
+ * sécurité. /mes-commandes reste comme ancien lien vers l'historique.
  * Connexion (/auth/login), inscription (/auth/register) et /admin sont
  * fournis par @alepha/ui.
  */
@@ -23,6 +29,8 @@ export class AppRouter {
   protected readonly products = $client<ProductsController>();
   protected readonly carts = $client<CartController>();
   protected readonly orders = $client<OrdersController>();
+  protected readonly me = $client<MyProfileController>();
+  protected readonly mySessions = $client<MySessionController>();
 
   layout = $page({
     lazy: () => import("./components/SiteLayout.tsx"),
@@ -33,6 +41,7 @@ export class AppRouter {
       this.cart,
       this.order,
       this.myOrders,
+      this.account,
     ],
   });
 
@@ -169,11 +178,68 @@ export class AppRouter {
     },
   });
 
+  /** Ancienne adresse de l'historique : même page que /compte/commandes. */
   myOrders = $page({
     path: "/mes-commandes",
     head: { title: "Mes commandes · stepp" },
     use: [$secure()],
     lazy: () => import("./pages/MyOrdersPage.tsx"),
     loader: async () => ({ orders: await this.orders.listMyOrders() }),
+  });
+
+  account = $page({
+    path: "/compte",
+    use: [$secure()],
+    lazy: () => import("./account/AccountLayout.tsx"),
+    loader: async () => ({ profile: await this.me.getMyProfile() }),
+    children: (): any[] => [
+      this.accountHome,
+      this.accountProfile,
+      this.accountOrders,
+      this.accountCart,
+      this.accountSecurity,
+    ],
+  });
+
+  accountHome = $page({
+    path: "/",
+    head: { title: "Mon compte · stepp" },
+    lazy: () => import("./account/AccountOverviewPage.tsx"),
+    loader: async () => {
+      const [profile, orders, cart] = await Promise.all([
+        this.me.getMyProfile(),
+        this.orders.listMyOrders(),
+        this.carts.getCart(),
+      ]);
+      return { profile, orders, cart };
+    },
+  });
+
+  accountProfile = $page({
+    path: "/profil",
+    head: { title: "Profil · Mon compte · stepp" },
+    lazy: () => import("./account/AccountProfilePage.tsx"),
+    loader: async () => ({ profile: await this.me.getMyProfile() }),
+  });
+
+  accountOrders = $page({
+    path: "/commandes",
+    head: { title: "Mes commandes · stepp" },
+    lazy: () => import("./account/AccountOrdersPage.tsx"),
+    loader: async () => ({ orders: await this.orders.listMyOrders() }),
+  });
+
+  accountCart = $page({
+    path: "/panier",
+    head: { title: "Panier · Mon compte · stepp" },
+    lazy: () => import("./account/AccountCartPage.tsx"),
+    loader: async () => ({ cart: await this.carts.getCart() }),
+  });
+
+  accountSecurity = $page({
+    path: "/securite",
+    head: { title: "Sécurité · Mon compte · stepp" },
+    lazy: () => import("./account/AccountSecurityPage.tsx"),
+    loader: async () => ({ sessions: await this.mySessions.listMySessions() }),
   });
 }

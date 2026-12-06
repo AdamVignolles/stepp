@@ -7,6 +7,7 @@ import { CartController } from "./controllers/CartController.ts";
 import { OrdersController } from "./controllers/OrdersController.ts";
 import { ProductsController } from "./controllers/ProductsController.ts";
 import { Realm } from "./Realm.ts";
+import { AdminAccountService } from "./services/AdminAccountService.ts";
 import { AdminService } from "./services/AdminService.ts";
 import { CartService } from "./services/CartService.ts";
 import { CatalogService } from "./services/CatalogService.ts";
@@ -30,6 +31,7 @@ export const ApiModule = $module({
     OrderService,
     SeedService,
     AdminService,
+    AdminAccountService,
     ProductsController,
     CartController,
     OrdersController,

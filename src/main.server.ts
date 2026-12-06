@@ -1,6 +1,6 @@
 import { AlephaSigil } from "@alepha/lore/sigil";
 import { Alepha, run } from "alepha";
-import { helmetOptions } from "alepha/server";
+import { helmetOptions, ServerHelmetProvider } from "alepha/server";
 
 import { ApiModule } from "./api/index.ts";
 import { WebModule } from "./web/index.ts";
@@ -14,6 +14,11 @@ alepha.store.mut(helmetOptions, (old) => ({
   ...old,
   contentSecurityPolicy: {},
 }));
+
+// Photos produit : hébergées par les marques et revendeurs (seed CSV) ou
+// saisies dans l'admin, donc toute image https. Images seulement : scripts,
+// styles et connexions restent limités au site.
+alepha.inject(ServerHelmetProvider).addCspSource("img-src", "https:");
 
 alepha.with(ApiModule);
 alepha.with(WebModule);

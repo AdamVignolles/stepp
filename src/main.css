@@ -189,6 +189,11 @@
     height: auto;
     transition: transform 0.3s;
   }
+  /* Photos sur fond blanc : le blanc se fond dans le gris --shade. */
+  img.is-photo {
+    mix-blend-mode: multiply;
+    object-fit: contain;
+  }
   .product-card:hover .product-shade img {
     transform: scale(1.04);
   }
@@ -215,57 +220,68 @@
   }
 }
 
-/* Espace d'administration : pages de la boutique dans le shell /admin. */
+/* Espace d'administration (/admin) : thème clair façon admin Promontres. */
 @layer components {
-  .admin-page {
-    display: block;
-    padding: 1.5rem;
-    background: transparent;
-    min-height: 0;
+  .adm,
+  .adm * {
+    border-color: #e8e8e5;
   }
-  .admin-label {
-    display: grid;
-    gap: 0.375rem;
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .admin-label .field {
-    text-transform: none;
+  .adm h1,
+  .adm h2 {
+    margin: 0;
     letter-spacing: normal;
+  }
+}
+
+/* Espace client (/compte) : navigation à filets, comme le compte Promontres. */
+@layer components {
+  .account-link {
+    display: block;
+    padding: 0.7rem 0;
+    color: var(--muted);
+    white-space: nowrap;
+    text-align: left;
+    border-bottom: 1px solid transparent;
+  }
+  @media (min-width: 768px) {
+    .account-link {
+      padding: 0.75rem 0;
+      border-bottom-color: var(--line);
+    }
+  }
+  .account-link:hover,
+  .account-link[aria-current="page"] {
     color: var(--ink);
   }
-  .admin-table {
-    width: 100%;
-    /* Sur téléphone, le tableau défile plutôt que d'écraser ses colonnes. */
-    min-width: 46rem;
-    border-collapse: collapse;
-    font-size: 0.875rem;
+  .account-link[aria-current="page"] {
+    border-bottom-color: var(--ink);
   }
-  .admin-table th {
-    text-align: left;
+  .stat {
+    border: 1px solid var(--line);
+    padding: 1.1rem 1.25rem;
+  }
+  .stat strong {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 1.6rem;
     font-weight: 500;
-    font-size: 0.6875rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+  }
+  .order-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    font-size: 0.85rem;
     color: var(--muted);
-    padding: 0.75rem;
-    border-bottom: 1px solid var(--ink);
-    white-space: nowrap;
   }
-  .admin-table td {
-    padding: 0.75rem;
-    border-bottom: 1px solid var(--line);
-    vertical-align: middle;
+  .order-steps li {
+    border-top: 2px solid var(--line);
+    padding-top: 0.6rem;
   }
-  .admin-table .eyebrow,
-  .admin-table .badge-drop,
-  .admin-table .badge-warn {
-    white-space: nowrap;
+  .order-steps li[data-done] {
+    border-top-color: var(--ink);
+    color: var(--ink);
   }
-  .admin-table .num {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
+  .order-steps li[aria-current="step"] {
+    font-weight: 500;
   }
 }

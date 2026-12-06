@@ -16,8 +16,9 @@ des commandes et espace d'administration. **Aucun paiement ni livraison réels.*
 | Visiteur       | `/`, `/catalogue`, `/produit/:slug`      | parcourir, chercher, filtrer (marque, catégorie, prix, pointure), trier, paginer, voir le stock |
 | Client         | `/auth/register`, `/auth/login`          | créer un compte, se connecter, se déconnecter                                                   |
 | Client         | `/panier`                                | ajouter une pointure, changer la quantité, retirer une ligne                                    |
-| Client         | `/commande/:id`, `/mes-commandes`        | valider la commande simulée, la retrouver dans l'historique                                     |
-| Administrateur | `/admin`                                 | tableau de bord : produits en ligne, stocks faibles, commandes à traiter, clients               |
+| Client         | `/commande/:id`                          | valider la commande simulée, suivre son statut (confirmée, en préparation, expédiée)            |
+| Client         | `/compte`                                | espace client : vue d'ensemble, profil, commandes (filtrées par statut), panier, sécurité       |
+| Administrateur | `/admin`                                 | tableau de bord : chiffres clés, ventes sur 14 jours, dernières commandes, stocks faibles       |
 | Administrateur | `/admin/produits`, `/admin/produits/:id` | créer, modifier, mettre en ligne, archiver un produit ; pointures, SKU, stock, prix spécifique  |
 | Administrateur | `/admin/commandes`                       | faire évoluer le statut selon les transitions autorisées                                        |
 | Administrateur | `/admin/utilisateurs`                    | désactiver ou réactiver un compte client                                                        |
@@ -57,7 +58,30 @@ bun run dev
 
 Le site s'ouvre sur http://localhost:5173. Au premier lancement, `.env` est
 créé depuis `.env.example`, la base SQLite locale est créée et le catalogue de
-démo (22 modèles, `seed/seed-sources.csv`) est chargé automatiquement.
+démo est chargé automatiquement.
+
+### Catalogue de démo
+
+`seed/seed-sources.csv` : **198 modèles réels** de 31 marques (Nike, adidas,
+Hoka, Asics, New Balance, Salomon, Dr. Martens, Paraboot, Birkenstock…), en
+8 catégories (Sneakers, Running, Trail, Randonnée, Basketball, Ville, Boots,
+Sandales). Nom, catégorie et prix public ont été relevés le 4 décembre 2026
+sur les sites des marques ou de revendeurs français (Foot Locker, i-Run,
+Courir, Sportsshoes…) ; la colonne `source_url` donne la page de chaque prix.
+Les descriptions sont rédigées par nous. Les photos (178 sur 198) sont
+affichées depuis les serveurs d'images des marques et revendeurs (Foot Locker,
+Dr. Martens, Sportsshoes, Veja…, vérifiées dans un navigateur), sans copie dans le dépôt : elles restent
+leur propriété, utilisées ici pour une démo scolaire. Si une photo ne répond
+plus, le site affiche l'illustration de la catégorie (`public/demo/`) ; 20
+modèles n'ont pas de photo utilisable. Une base déjà remplie reçoit les photos au démarrage
+(seules les illustrations d'origine sont remplacées, jamais une image choisie
+dans l'admin). La CSP autorise donc les images `https:`. Le stock est fictif et varie par pointure (`42:0` = épuisée) : La
+Sportiva Ultra Raptor 3 est épuisée et Merrell Moab 3 Gore-Tex en stock
+faible, pour la démo.
+
+Une base qui n'a pas encore ce catalogue le reçoit au démarrage ; les
+produits des marques fictives du premier jeu de test sont alors retirés
+(archivés s'ils ont déjà été commandés).
 
 ### Avec PostgreSQL (comme en démo)
 
@@ -86,13 +110,15 @@ stock courant des pointures concernées.
 
 ### Compte administrateur
 
-Le compte inscrit avec l'adresse `ADMIN_EMAIL` de `.env` devient
-administrateur à sa première connexion. Le rôle n'est jamais attribué par le
-formulaire d'inscription : tout autre compte est un client (`user`).
+Identifiant **`admin`**, mot de passe **`admin`**, en local comme en ligne.
+Le compte est créé au démarrage s'il n'existe pas
+(`src/api/services/AdminAccountService.ts`) ; le lien « Admin » apparaît
+dans l'en-tête et l'administration est sous `/admin`.
 
-1. Mettre `ADMIN_EMAIL=admin@stepp.fr` (par exemple) dans `.env`.
-2. S'inscrire sur `/auth/register` avec cette adresse.
-3. Le lien « Admin » apparaît dans l'en-tête ; l'administration est sous `/admin`.
+⚠️ C'est un choix de démo : sur le site public, n'importe qui peut essayer
+admin / admin. Les données sont fictives ; changez le mot de passe depuis le
+compte si le site sert à autre chose. Les clients, eux, gardent la règle des
+8 caractères minimum, et le rôle n'est jamais attribué par l'inscription.
 
 ## Commandes
 
@@ -113,7 +139,7 @@ DATABASE_TEST_DIALECT=postgres POSTGRES_TEST_URL=postgres://stepp:stepp@localhos
 
 ## Tests
 
-43 tests serveur, verts sur SQLite et sur Postgres :
+46 tests serveur, verts sur SQLite et sur Postgres :
 
 | Fichier                    | Ce qui est vérifié                                                                |
 | -------------------------- | --------------------------------------------------------------------------------- |
@@ -133,7 +159,7 @@ src/api/services/     logique métier : catalogue, panier, commandes, admin, see
 src/api/controllers/  routes /api/* (produits, panier, commandes, admin)
 src/api/schemas/      schémas des requêtes et réponses
 src/web/pages/        pages de la boutique
-src/web/admin/        pages de l'administration (dans le shell /admin d'Alepha)
+src/web/admin/        administration : coquille claire, tableau de bord et pages
 src/web/components/   composants partagés (PriceTag, ProductCard, …)
 src/main.css          style repris de Promontres
 seed/                 relevé des produits de démo et script de seed
@@ -150,5 +176,5 @@ bunx alepha deploy
 ```
 
 Déploie sur Lore (hôte `ovh-adam`). Variables de production, jamais dans
-Git : `ADMIN_EMAIL` et `SIGIL_KEY` (télémétrie Lore) dans `.env.production`.
+Git : `SIGIL_KEY` (télémétrie Lore) dans `.env.production`.
 `APP_SECRET` et `DATABASE_URL` sont fournis par l'hôte.

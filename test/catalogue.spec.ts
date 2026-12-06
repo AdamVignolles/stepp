@@ -3,6 +3,7 @@ import { $repository } from "alepha/orm";
 import { describe, expect, it } from "vitest";
 
 import { ProductsController } from "../src/api/controllers/ProductsController.ts";
+import { productImages } from "../src/api/entities/productImages.ts";
 import { products } from "../src/api/entities/products.ts";
 import { productVariants } from "../src/api/entities/productVariants.ts";
 import { ApiModule } from "../src/api/index.ts";
@@ -42,6 +43,7 @@ const rows: SeedRow[] = [
 class Repos {
   products = $repository(products);
   variants = $repository(productVariants);
+  images = $repository(productImages);
 }
 
 const setup = async () => {
@@ -68,14 +70,16 @@ describe("catalogue", () => {
     expect(list.items.map((p) => p.name)).not.toContain("Tempo Route");
   });
 
-  it("cherche par nom de produit ou de marque", async () => {
+  it("cherche par nom de produit, de marque ou de catégorie", async () => {
     const { ctrl } = await setup();
 
     const byName = await ctrl.listProducts.run({ query: { q: "runner" } });
     const byBrand = await ctrl.listProducts.run({ query: { q: "atelier" } });
+    const byCategory = await ctrl.listProducts.run({ query: { q: "trail" } });
 
     expect(byName.items.map((p) => p.name)).toEqual(["Runner Urbain"]);
     expect(byBrand.total).toBe(2);
+    expect(byCategory.items.map((p) => p.name)).toEqual(["Crête GTX"]);
   });
 
   it("filtre par catégorie, prix et pointure en stock", async () => {
@@ -213,6 +217,99 @@ describe("seed", () => {
         imageUrl: "/demo/x.svg",
       },
     ]);
+  });
+
+  it("lit le stock par pointure, la description et la source", async () => {
+    const { seed } = await setup();
+
+    const [row] = seed.parseCsv(
+      "brand,product_name,category,price_eur,sizes,demo_stock,image_url,description,source_url,checked_at\n" +
+        "Veja,Campo,Sneakers,140.00,40:0;41;42.5:1,5,/demo/x.svg,Sneaker en cuir,https://exemple.fr/campo,2026-12-04\n",
+    );
+
+    expect(row.sizes).toEqual([40, 41, 42.5]);
+    expect(row.sizeStock).toEqual({ "40": 0, "42.5": 1 });
+    expect(row.description).toBe("Sneaker en cuir");
+    expect(row.sourceUrl).toBe("https://exemple.fr/campo");
+  });
+
+  it("donne à chaque pointure son propre stock", async () => {
+    const { seed, repos } = await setup();
+
+    await seed.seed([
+      {
+        brand: "Veja",
+        productName: "Campo",
+        category: "Sneakers",
+        priceCents: 14000,
+        sizes: [40, 41],
+        demoStock: 5,
+        sizeStock: { "40": 0 },
+        imageUrl: "/demo/x.svg",
+        description: "Sneaker en cuir",
+      },
+    ]);
+
+    const variants = await repos.variants.findMany({
+      where: { sku: { inArray: ["VEJA-CAMPO-40", "VEJA-CAMPO-41"] } },
+    });
+    expect(
+      variants.map((v) => [v.size, v.stock]).sort((a, b) => a[0] - b[0]),
+    ).toEqual([
+      [40, 0],
+      [41, 5],
+    ]);
+    const product = await repos.products.findOne({
+      where: { slug: { eq: "veja-campo" } },
+    });
+    expect(product?.description).toBe("Sneaker en cuir");
+  });
+
+  it("remplace les illustrations par les photos du CSV, pas les images de l'admin", async () => {
+    const { seed, repos } = await setup();
+    const base = {
+      category: "Sneakers",
+      priceCents: 14000,
+      sizes: [40],
+      demoStock: 5,
+    };
+    await seed.seed([
+      { ...base, brand: "Veja", productName: "Campo", imageUrl: "/demo/x.svg" },
+      { ...base, brand: "Veja", productName: "Esplar", imageUrl: "/admin.jpg" },
+    ]);
+
+    const changed = await seed.refreshPhotos([
+      {
+        ...base,
+        brand: "Veja",
+        productName: "Campo",
+        imageUrl: "https://cdn.exemple.fr/campo.jpg",
+      },
+      {
+        ...base,
+        brand: "Veja",
+        productName: "Esplar",
+        imageUrl: "https://cdn.exemple.fr/esplar.jpg",
+      },
+    ]);
+
+    expect(changed).toBe(1);
+    const urls = (await repos.images.findMany())
+      .map((i) => i.imageUrl)
+      .filter((u) => !u.startsWith("/demo/shoe"))
+      .sort();
+    expect(urls).toEqual(["/admin.jpg", "https://cdn.exemple.fr/campo.jpg"]);
+  });
+
+  it("retire les produits des marques fictives", async () => {
+    const { seed, repos } = await setup();
+    const before = await repos.products.count();
+
+    await seed.retireLegacy();
+
+    // Les lignes de test sont toutes de marques fictives jamais commandées.
+    expect(before).toBeGreaterThan(0);
+    expect(await repos.products.count()).toBe(0);
   });
 
   it("est idempotent", async () => {

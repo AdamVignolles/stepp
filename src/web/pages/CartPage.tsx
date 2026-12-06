@@ -8,15 +8,19 @@ import type { OrdersController } from "../../api/controllers/OrdersController.ts
 import type { CartView } from "../../api/schemas/cartSchemas.ts";
 import EmptyState from "../components/EmptyState.tsx";
 import PriceTag from "../components/PriceTag.tsx";
+import ShoeImage from "../components/ShoeImage.tsx";
 
 export interface CartPageProps {
   cart: CartView;
+  /** Affiché dans l'espace compte : sans marge ni titre de page. */
+  embedded?: boolean;
 }
 
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "Une erreur est survenue";
 
 const CartPage = (props: CartPageProps) => {
+  const { embedded } = props;
   const cartApi = useClient<CartController>();
   const ordersApi = useClient<OrdersController>();
   const router = useRouter();
@@ -50,9 +54,9 @@ const CartPage = (props: CartPageProps) => {
 
   if (cart.items.length === 0) {
     return (
-      <div className="wrap pt-10">
-        <h1 className="text-3xl">Panier</h1>
-        <div className="mt-8">
+      <div className={embedded ? "" : "wrap pt-10"}>
+        {embedded ? null : <h1 className="text-3xl">Panier</h1>}
+        <div className={embedded ? "" : "mt-8"}>
           <EmptyState
             title="Votre panier est vide"
             text="Choisissez un modèle et une pointure dans le catalogue."
@@ -65,10 +69,12 @@ const CartPage = (props: CartPageProps) => {
   }
 
   return (
-    <div className="wrap pt-10">
-      <h1 className="text-3xl">Panier</h1>
+    <div className={embedded ? "" : "wrap pt-10"}>
+      {embedded ? null : <h1 className="text-3xl">Panier</h1>}
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_22rem]">
+      <div
+        className={`grid gap-10 ${embedded ? "xl:grid-cols-[1fr_20rem]" : "mt-8 lg:grid-cols-[1fr_22rem]"}`}
+      >
         <ul className="border-t" style={{ borderColor: "var(--line)" }}>
           {cart.items.map((item) => (
             <li
@@ -80,7 +86,7 @@ const CartPage = (props: CartPageProps) => {
                 href={`/produit/${item.productSlug}`}
                 className="product-shade"
               >
-                {item.image ? <img src={item.image} alt="" /> : null}
+                <ShoeImage src={item.image} />
               </Link>
               <div>
                 <div className="eyebrow">{item.brandName}</div>

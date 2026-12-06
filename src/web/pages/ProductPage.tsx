@@ -8,6 +8,7 @@ import type { CartController } from "../../api/controllers/CartController.ts";
 import type { ProductDetail } from "../../api/schemas/productSchemas.ts";
 import EmptyState from "../components/EmptyState.tsx";
 import PriceTag from "../components/PriceTag.tsx";
+import ShoeImage from "../components/ShoeImage.tsx";
 import SizePicker from "../components/SizePicker.tsx";
 
 export interface ProductPageProps {
@@ -84,7 +85,11 @@ const ProductView = ({ product }: { product: ProductDetail }) => {
 
       <div className="mt-6 grid gap-10 md:grid-cols-2">
         <div className="product-shade">
-          {image ? <img src={image.url} alt={image.alt} /> : null}
+          <ShoeImage
+            src={image?.url}
+            alt={image?.alt}
+            category={product.category.slug}
+          />
         </div>
 
         <div>

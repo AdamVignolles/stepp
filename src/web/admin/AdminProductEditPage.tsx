@@ -16,6 +16,17 @@ import {
   parseEuros,
 } from "../components/PriceTag.tsx";
 import { errorText, productStatusLabels } from "./adminLabels.ts";
+import {
+  Badge,
+  btn,
+  inputClass,
+  labelClass,
+  PageHeader,
+  Panel,
+  td,
+  th,
+  tr,
+} from "./ui.tsx";
 
 /** Valeur texte d'un champ de formulaire ("" si absent). */
 const formText = (data: FormData, key: string): string => {
@@ -41,9 +52,9 @@ const AdminProductEditPage = (props: AdminProductEditPageProps) => {
 
   if (props.notFound) {
     return (
-      <div className="shop admin-page">
-        <h1 className="text-2xl">Produit introuvable</h1>
-        <Link href="/admin/produits" className="btn-quiet mt-6 inline-flex">
+      <div className="flex flex-col items-start gap-4">
+        <PageHeader title="Produit introuvable" />
+        <Link href="/admin/produits" className={btn()}>
           Retour aux produits
         </Link>
       </div>
@@ -125,42 +136,50 @@ const AdminProductEditPage = (props: AdminProductEditPageProps) => {
   };
 
   return (
-    <div className="shop admin-page max-w-5xl">
-      <Link href="/admin/produits" className="eyebrow">
-        ← Produits
-      </Link>
-      <h1 className="mt-2 text-2xl">
-        {product ? product.name : "Nouveau produit"}
-      </h1>
-      {product?.status === "active" ? (
+    <div className="flex max-w-5xl flex-col gap-6">
+      <div className="flex flex-col gap-2">
         <Link
-          href={`/produit/${product.slug}`}
-          className="tab mt-2 inline-block"
+          href="/admin/produits"
+          className="text-[13px] text-[#5c5c5c] no-underline hover:underline"
         >
-          Voir sur la boutique
+          ← Produits
         </Link>
-      ) : null}
+        <PageHeader
+          title={product ? product.name : "Nouveau produit"}
+          aside={
+            product?.status === "active" ? (
+              <Link href={`/produit/${product.slug}`} className={btn()}>
+                Voir sur la boutique
+              </Link>
+            ) : undefined
+          }
+        >
+          {product
+            ? `${product.variants.length} pointure${product.variants.length > 1 ? "s" : ""}`
+            : "Le produit est créé en brouillon ou en ligne ; les pointures viennent ensuite."}
+        </PageHeader>
+      </div>
 
       <form
         key={product?.id ?? "new"}
         onSubmit={save}
-        className="card mt-6 grid gap-4 p-6 sm:grid-cols-2"
+        className="grid gap-4 rounded-lg border bg-white p-[18px] sm:grid-cols-2"
       >
-        <label className="admin-label sm:col-span-2">
+        <label className={`${labelClass} sm:col-span-2`}>
           Nom du modèle
           <input
             name="name"
-            className="field"
+            className={inputClass}
             required
             minLength={2}
             defaultValue={product?.name}
           />
         </label>
-        <label className="admin-label">
+        <label className={labelClass}>
           Marque
           <select
             name="brandId"
-            className="field"
+            className={inputClass}
             required
             defaultValue={product?.brandId}
           >
@@ -171,11 +190,11 @@ const AdminProductEditPage = (props: AdminProductEditPageProps) => {
             ))}
           </select>
         </label>
-        <label className="admin-label">
+        <label className={labelClass}>
           Catégorie
           <select
             name="categoryId"
-            className="field"
+            className={inputClass}
             required
             defaultValue={product?.categoryId}
           >
@@ -186,22 +205,22 @@ const AdminProductEditPage = (props: AdminProductEditPageProps) => {
             ))}
           </select>
         </label>
-        <label className="admin-label">
+        <label className={labelClass}>
           Prix du modèle (€)
           <input
             name="price"
-            className="field"
+            className={inputClass}
             inputMode="decimal"
             required
             placeholder="129,90"
             defaultValue={product ? centsToInput(product.basePriceCents) : ""}
           />
         </label>
-        <label className="admin-label">
+        <label className={labelClass}>
           Statut
           <select
             name="status"
-            className="field"
+            className={inputClass}
             defaultValue={product?.status ?? "draft"}
           >
             {(Object.keys(productStatusLabels) as ProductStatus[]).map((s) => (
@@ -211,30 +230,30 @@ const AdminProductEditPage = (props: AdminProductEditPageProps) => {
             ))}
           </select>
         </label>
-        <label className="admin-label sm:col-span-2">
+        <label className={`${labelClass} sm:col-span-2`}>
           Image (URL ou chemin, par exemple /demo/shoe-city.svg)
           <input
             name="imageUrl"
-            className="field"
+            className={inputClass}
             defaultValue={product?.imageUrl ?? ""}
           />
         </label>
-        <label className="admin-label sm:col-span-2">
+        <label className={`${labelClass} sm:col-span-2`}>
           Description
           <textarea
             name="description"
-            className="field min-h-28"
+            className={`${inputClass} min-h-28 py-2`}
             defaultValue={product?.description ?? ""}
           />
         </label>
         <div className="flex flex-wrap gap-3 sm:col-span-2">
-          <button type="submit" className="btn" disabled={busy}>
+          <button type="submit" className={btn("primary")} disabled={busy}>
             {product ? "Enregistrer" : "Créer le produit"}
           </button>
           {product && product.status !== "archived" ? (
             <button
               type="button"
-              className="btn-quiet"
+              className={btn("danger")}
               disabled={busy}
               onClick={remove}
             >
@@ -247,7 +266,7 @@ const AdminProductEditPage = (props: AdminProductEditPageProps) => {
       {product ? (
         <Variants product={product} busy={busy} run={run} />
       ) : (
-        <p className="mt-6 text-sm" style={{ color: "var(--muted)" }}>
+        <p className="m-0 text-sm text-[#5c5c5c]">
           Les pointures et leur stock se renseignent une fois le produit créé.
         </p>
       )}
@@ -285,21 +304,22 @@ const Variants = ({ product, busy, run }: VariantsProps) => {
   };
 
   return (
-    <section className="mt-10">
-      <h2 className="text-xl">Pointures et stock</h2>
-      <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>
+    <Panel title="Pointures et stock">
+      <p className="m-0 px-[18px] pt-3.5 text-[13px] text-[#5c5c5c]">
         Prix vide : la pointure suit le prix du modèle (
         {formatEuros(product.basePriceCents)}).
       </p>
-      <div className="mt-4 overflow-x-auto">
-        <table className="admin-table">
-          <thead>
+      <div className="mt-3 overflow-x-auto border-y">
+        <table className="w-full min-w-[860px] text-[13px]">
+          <thead className="border-b bg-[#fafaf9] text-left text-xs text-[#5c5c5c]">
             <tr>
-              <th>Pointure</th>
-              <th>SKU</th>
-              <th>Prix spécifique (€)</th>
-              <th>Stock</th>
-              <th />
+              <th className={th}>Pointure</th>
+              <th className={th}>SKU</th>
+              <th className={th}>Prix spécifique (€)</th>
+              <th className={th}>Stock</th>
+              <th className={th}>
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -315,42 +335,45 @@ const Variants = ({ product, busy, run }: VariantsProps) => {
         </table>
       </div>
 
-      <form onSubmit={add} className="mt-4 flex flex-wrap items-end gap-3">
-        <label className="admin-label">
+      <form
+        onSubmit={add}
+        className="flex flex-wrap items-end gap-3 px-[18px] py-4"
+      >
+        <label className={labelClass}>
           Pointure
           <input
             name="size"
-            className="field w-24"
+            className={`${inputClass} w-24`}
             required
             inputMode="decimal"
             placeholder="42"
           />
         </label>
-        <label className="admin-label">
+        <label className={labelClass}>
           Stock
           <input
             name="stock"
-            className="field w-24"
+            className={`${inputClass} w-24`}
             type="number"
             min={0}
             required
             defaultValue={0}
           />
         </label>
-        <label className="admin-label">
+        <label className={labelClass}>
           Prix spécifique (€)
           <input
             name="price"
-            className="field w-32"
+            className={`${inputClass} w-32`}
             inputMode="decimal"
             placeholder="optionnel"
           />
         </label>
-        <button type="submit" className="btn" disabled={busy}>
+        <button type="submit" className={btn("primary")} disabled={busy}>
           Ajouter la pointure
         </button>
       </form>
-    </section>
+    </Panel>
   );
 };
 
@@ -377,29 +400,31 @@ const VariantRow = ({
     /^\d+$/.test(stock) && sku.trim() !== "" && priceCents !== undefined;
 
   return (
-    <tr>
-      <td>{String(variant.size).replace(".", ",")}</td>
-      <td>
+    <tr className={tr}>
+      <td className={`${td} font-medium`}>
+        {String(variant.size).replace(".", ",")}
+      </td>
+      <td className={td}>
         <input
-          className="field w-64"
+          className={`${inputClass} w-64`}
           aria-label={`SKU pointure ${variant.size}`}
           value={sku}
           onChange={(e) => setSku(e.target.value)}
         />
       </td>
-      <td>
+      <td className={td}>
         <input
-          className="field w-28"
+          className={`${inputClass} w-28`}
           inputMode="decimal"
           aria-label={`Prix pointure ${variant.size}`}
           value={price}
           onChange={(e) => setPrice(e.target.value)}
         />
       </td>
-      <td>
+      <td className={td}>
         <div className="flex items-center gap-2">
           <input
-            className="field w-24"
+            className={`${inputClass} w-24`}
             type="number"
             min={0}
             aria-label={`Stock pointure ${variant.size}`}
@@ -407,17 +432,17 @@ const VariantRow = ({
             onChange={(e) => setStock(e.target.value)}
           />
           {variant.stock === 0 ? (
-            <span className="badge-warn">Épuisé</span>
+            <Badge tone="warn">Épuisé</Badge>
           ) : variant.stock < 3 ? (
-            <span className="badge-warn">Faible</span>
+            <Badge tone="warn">Faible</Badge>
           ) : null}
         </div>
       </td>
-      <td>
-        <div className="flex justify-end gap-3">
+      <td className={td}>
+        <div className="flex justify-end gap-2">
           <button
             type="button"
-            className="btn"
+            className={btn("primary")}
             disabled={busy || !dirty || !valid}
             onClick={() =>
               run(`Pointure ${variant.size} enregistrée`, () =>
@@ -436,7 +461,7 @@ const VariantRow = ({
           </button>
           <button
             type="button"
-            className="tab"
+            className={btn("danger")}
             disabled={busy || variant.ordered}
             title={
               variant.ordered

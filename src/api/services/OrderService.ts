@@ -4,6 +4,8 @@ import { ConflictError, NotFoundError } from "alepha/server";
 
 import { orderItems } from "../entities/orderItems.ts";
 import { type OrderStatus, orders } from "../entities/orders.ts";
+import { productImages } from "../entities/productImages.ts";
+import { products } from "../entities/products.ts";
 import { productVariants } from "../entities/productVariants.ts";
 import type { OrderList, OrderView } from "../schemas/orderSchemas.ts";
 import { CartService } from "./CartService.ts";
@@ -20,6 +22,8 @@ export class OrderService {
   protected readonly orders = $repository(orders);
   protected readonly orderItems = $repository(orderItems);
   protected readonly variants = $repository(productVariants);
+  protected readonly products = $repository(products);
+  protected readonly images = $repository(productImages);
 
   /** Statut d'une commande juste validée (décision du plan : pas d'étape de paiement). */
   readonly initialStatus: OrderStatus = "confirmed";
@@ -128,6 +132,7 @@ export class OrderService {
       where: { orderId: { eq: order.id } },
       orderBy: { column: "productName", direction: "asc" },
     });
+    const links = await this.productLinks(items.map((i) => i.variantId));
     return {
       id: order.id,
       status: order.status,
@@ -142,7 +147,40 @@ export class OrderService {
         unitPriceCents: i.unitPriceCents,
         quantity: i.quantity,
         lineTotalCents: i.lineTotalCents,
+        ...(i.variantId ? links.get(i.variantId) : {}),
       })),
     };
+  }
+
+  /**
+   * Photo et lien du produit encore en ligne pour chaque pointure commandée,
+   * pour l'affichage seulement : la ligne garde sa copie du nom, du SKU, de
+   * la pointure et du prix. Un produit archivé n'a plus de lien.
+   */
+  protected async productLinks(
+    variantIds: (string | undefined)[],
+  ): Promise<Map<string, { image?: string; productSlug?: string }>> {
+    const ids = [...new Set(variantIds.filter((v): v is string => !!v))];
+    const result = new Map<string, { image?: string; productSlug?: string }>();
+    if (ids.length === 0) return result;
+    const variants = await this.variants.findMany({
+      where: { id: { inArray: ids } },
+    });
+    const productIds = [...new Set(variants.map((v) => v.productId))];
+    const [rows, images] = await Promise.all([
+      this.products.findMany({ where: { id: { inArray: productIds } } }),
+      this.images.findMany({
+        where: { productId: { inArray: productIds } },
+        orderBy: { column: "position", direction: "asc" },
+      }),
+    ]);
+    for (const v of variants) {
+      const product = rows.find((p) => p.id === v.productId);
+      result.set(v.id, {
+        image: images.find((i) => i.productId === v.productId)?.imageUrl,
+        productSlug: product?.status === "active" ? product.slug : undefined,
+      });
+    }
+    return result;
   }
 }

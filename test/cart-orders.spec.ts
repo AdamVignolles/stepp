@@ -182,6 +182,9 @@ describe("commande", () => {
       size: 42,
       unitPriceCents: 7999,
       quantity: 2,
+      // Pour l'espace client : photo et lien du produit en ligne.
+      image: "/demo/shoe-running.svg",
+      productSlug: "marque-exemple-runner-urbain",
     });
     expect((await repos.variants.findById(runner42.id))?.stock).toBe(0);
     expect((await cart.getCart.run({}, alice)).items).toHaveLength(0);
@@ -258,6 +261,8 @@ describe("commande", () => {
 
     expect(again.items[0].productName).toBe("Marque Exemple Runner Urbain");
     expect(again.items[0].unitPriceCents).toBe(7999);
+    // Plus de lien vers une fiche archivée.
+    expect(again.items[0].productSlug).toBeUndefined();
   });
 
   it("n'autorise que les transitions de statut prévues", async () => {

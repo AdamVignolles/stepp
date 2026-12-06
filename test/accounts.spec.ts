@@ -84,4 +84,22 @@ describe("comptes", () => {
     );
     expect((await login("alice@exemple.fr")).id).toBe(alice.id);
   });
+
+  it("le compte de démo admin / admin existe et est administrateur", async () => {
+    const { login } = await setup();
+
+    const admin = await login("admin", "admin");
+    expect(admin.roles).toContain("admin");
+    await expect(login("admin", "mauvais")).rejects.toThrow(
+      "Invalid credentials",
+    );
+  });
+
+  it("une adresse en admin@… ne prend pas l'identifiant du compte admin", async () => {
+    const { register, login } = await setup();
+
+    const user = await register("admin@exemple.fr");
+    expect(user.roles).toEqual(["user"]);
+    expect((await login("admin", "admin")).roles).toContain("admin");
+  });
 });

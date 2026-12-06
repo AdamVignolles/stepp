@@ -9,6 +9,7 @@ import type {
 } from "../../api/schemas/adminSchemas.ts";
 import DateText from "../components/DateText.tsx";
 import { errorText } from "./adminLabels.ts";
+import { Badge, btn, PageHeader, Table, td, th, tr } from "./ui.tsx";
 
 export interface AdminAccountsPageProps {
   list: AdminAccountList;
@@ -52,72 +53,84 @@ const AdminAccountsPage = ({ list }: AdminAccountsPageProps) => {
     }
   };
 
-  return (
-    <div className="shop admin-page">
-      <div className="eyebrow">Clients</div>
-      <h1 className="mt-1 text-2xl">Utilisateurs</h1>
+  const customers = accounts.filter((a) => !a.roles.includes("admin")).length;
 
-      <div className="mt-6 overflow-x-auto">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Compte</th>
-              <th>Rôle</th>
-              <th>Inscription</th>
-              <th className="num">Commandes</th>
-              <th>Statut</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {accounts.map((a) => {
-              const isAdmin = a.roles.includes("admin");
-              return (
-                <tr key={a.id}>
-                  <td>
-                    <div>
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Utilisateurs">
+        {customers} client{customers > 1 ? "s" : ""}. Un compte désactivé ne
+        peut plus se connecter ; ses commandes restent visibles.
+      </PageHeader>
+
+      <Table
+        head={
+          <tr>
+            <th className={th}>Compte</th>
+            <th className={th}>Rôle</th>
+            <th className={th}>Inscription</th>
+            <th className={`${th} text-right`}>Commandes</th>
+            <th className={th}>Statut</th>
+            <th className={th}>
+              <span className="sr-only">Actions</span>
+            </th>
+          </tr>
+        }
+      >
+        {accounts.map((a) => {
+          const isAdmin = a.roles.includes("admin");
+          return (
+            <tr key={a.id} className={tr}>
+              <td className={td}>
+                <div className="flex items-center gap-3">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#f1f1ef] text-[11px] font-medium text-[#3d3d3d] uppercase">
+                    {(a.name || "?").slice(0, 2)}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-medium">
                       {a.name}
-                      {a.isSelf ? " (vous)" : ""}
-                    </div>
+                      {a.isSelf ? (
+                        <span className="font-normal text-[#6b6b6b]">
+                          {" "}
+                          (vous)
+                        </span>
+                      ) : null}
+                    </span>
                     {a.email && a.email !== a.name ? (
-                      <div
-                        className="text-xs"
-                        style={{ color: "var(--muted)" }}
-                      >
-                        {a.email}
-                      </div>
+                      <span className="text-xs text-[#6b6b6b]">{a.email}</span>
                     ) : null}
-                  </td>
-                  <td>{isAdmin ? "Administrateur" : "Client"}</td>
-                  <td>
-                    <DateText iso={a.createdAt} />
-                  </td>
-                  <td className="num">{a.orderCount}</td>
-                  <td>
-                    {a.enabled ? (
-                      <span className="eyebrow">Actif</span>
-                    ) : (
-                      <span className="badge-warn">Désactivé</span>
-                    )}
-                  </td>
-                  <td className="text-right">
-                    {isAdmin ? null : (
-                      <button
-                        type="button"
-                        className={a.enabled ? "tab" : "btn"}
-                        disabled={busy === a.id}
-                        onClick={() => toggle(a)}
-                      >
-                        {a.enabled ? "Désactiver" : "Réactiver"}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                  </span>
+                </div>
+              </td>
+              <td className={td}>{isAdmin ? "Administrateur" : "Client"}</td>
+              <td className={`${td} text-[#5c5c5c]`}>
+                <DateText iso={a.createdAt} />
+              </td>
+              <td className={`${td} text-right tabular-nums`}>
+                {a.orderCount}
+              </td>
+              <td className={td}>
+                {a.enabled ? (
+                  <Badge>Actif</Badge>
+                ) : (
+                  <Badge tone="warn">Désactivé</Badge>
+                )}
+              </td>
+              <td className={`${td} text-right`}>
+                {isAdmin ? null : (
+                  <button
+                    type="button"
+                    className={btn(a.enabled ? "danger" : "secondary")}
+                    disabled={busy === a.id}
+                    onClick={() => toggle(a)}
+                  >
+                    {a.enabled ? "Désactiver" : "Réactiver"}
+                  </button>
+                )}
+              </td>
+            </tr>
+          );
+        })}
+      </Table>
     </div>
   );
 };

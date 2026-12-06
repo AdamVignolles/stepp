@@ -10,6 +10,9 @@ export const orderLineSchema = z.object({
   unitPriceCents: z.integer(),
   quantity: z.integer(),
   lineTotalCents: z.integer(),
+  /** Pour l'affichage : photo actuelle et lien du produit s'il est en ligne. */
+  image: z.text({ size: "rich" }).optional(),
+  productSlug: z.text().optional(),
 });
 
 export const orderSchema = z.object({
